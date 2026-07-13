@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ExecutionMode__c</fullName>
+    <label>Execution Mode</label>
+    <type>Picklist</type>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>TestingAPI</fullName>
+                <default>false</default>
+                <label>Testing API</label>
+            </value>
+            <value>
+                <fullName>AgentAPI</fullName>
+                <default>false</default>
+                <label>Agent API (Invocable)</label>
+            </value>
+            <value>
+                <fullName>Auto</fullName>
+                <default>true</default>
+                <label>Auto</label>
+            </value>
+            <value>
+                <fullName>Hybrid</fullName>
+                <default>false</default>
+                <label>Hybrid</label>
+            </value>
+            <value>
+                <fullName>MessagingSession</fullName>
+                <default>false</default>
+                <label>Messaging Session</label>
+            </value>
+            <value>
+                <fullName>Visual</fullName>
+                <default>false</default>
+                <label>Visual (Browser Automation)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <description>How to execute tests: Auto (derive from agent + test case), Hybrid (Testing API when available else Invocable), or explicit mode.</description>
+</CustomField>

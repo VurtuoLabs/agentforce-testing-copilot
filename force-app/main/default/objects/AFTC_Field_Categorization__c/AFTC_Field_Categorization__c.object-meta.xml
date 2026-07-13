@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>AFTC Field Categorization</label>
+    <pluralLabel>AFTC Field Categorizations</pluralLabel>
+    <nameField>
+        <label>Field Categorization Name</label>
+        <type>Text</type>
+        <length>255</length>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <description>Stored field categorization (sensitivity, compliance) for agent action fields. Linked to agent for persistence.</description>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>AFTC_Field_Categorization_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>AFTC_Field_Categorization_Record_Page</content>
+        <formFactor>Small</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+</CustomObject>

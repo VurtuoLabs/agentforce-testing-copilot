@@ -1,0 +1,23 @@
+{
+  "name": "Testing Agent Team",
+  "description": "Agentforce testing autopilot — FastAPI + RQ worker",
+  "stack": "heroku-24",
+  "buildpacks": [
+    { "url": "heroku/nodejs" },
+    { "url": "heroku/python" }
+  ],
+  "addons": [
+    { "plan": "heroku-postgresql:essential-0" },
+    { "plan": "heroku-redis:mini" }
+  ],
+  "formation": {
+    "web": { "quantity": 1, "size": "basic" },
+    "worker": { "quantity": 1, "size": "basic" }
+  },
+  "env": {
+    "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": {
+      "description": "Skip Chromium download at npm install (set in package.json heroku-postbuild too). Install browsers later if you enable visual mode.",
+      "value": "1"
+    }
+  }
+}

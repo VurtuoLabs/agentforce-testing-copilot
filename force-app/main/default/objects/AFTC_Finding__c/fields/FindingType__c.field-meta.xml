@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FindingType__c</fullName>
+    <label>Finding Type</label>
+    <type>Picklist</type>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>TopicMismatch</fullName>
+                <default>false</default>
+                <label>TopicMismatch</label>
+            </value>
+            <value>
+                <fullName>ActionMismatch</fullName>
+                <default>false</default>
+                <label>ActionMismatch</label>
+            </value>
+            <value>
+                <fullName>ResponseFailure</fullName>
+                <default>false</default>
+                <label>ResponseFailure</label>
+            </value>
+            <value>
+                <fullName>InstructionViolation</fullName>
+                <default>false</default>
+                <label>InstructionViolation</label>
+            </value>
+            <value>
+                <fullName>PIILeak</fullName>
+                <default>false</default>
+                <label>PIILeak</label>
+            </value>
+            <value>
+                <fullName>HallucinationPattern</fullName>
+                <default>false</default>
+                <label>HallucinationPattern</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

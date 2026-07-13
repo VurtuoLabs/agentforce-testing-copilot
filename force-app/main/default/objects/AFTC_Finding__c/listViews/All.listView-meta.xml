@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+    <columns>NAME</columns>
+    <columns>Agent__c</columns>
+    <columns>TestRun__c</columns>
+    <columns>Status__c</columns>
+    <columns>FindingType__c</columns>
+    <columns>Severity__c</columns>
+    <columns>FailurePattern__c</columns>
+    <columns>RootCause__c</columns>
+    <columns>AffectedTestCount__c</columns>
+</ListView>

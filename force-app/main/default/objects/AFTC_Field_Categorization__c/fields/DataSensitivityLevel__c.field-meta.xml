@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DataSensitivityLevel__c</fullName>
+    <label>Data Sensitivity Level</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>--None--</fullName>
+                <default>true</default>
+                <label>--None--</label>
+            </value>
+            <value>
+                <fullName>Restricted</fullName>
+                <label>Restricted</label>
+            </value>
+            <value>
+                <fullName>Internal</fullName>
+                <label>Internal</label>
+            </value>
+            <value>
+                <fullName>Public</fullName>
+                <label>Public</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

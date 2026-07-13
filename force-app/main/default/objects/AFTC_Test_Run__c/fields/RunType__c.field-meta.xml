@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RunType__c</fullName>
+    <label>Run Type</label>
+    <type>Picklist</type>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Full</fullName>
+                <default>false</default>
+                <label>Full</label>
+            </value>
+            <value>
+                <fullName>Smart</fullName>
+                <default>false</default>
+                <label>Smart</label>
+            </value>
+            <value>
+                <fullName>Revalidation</fullName>
+                <default>false</default>
+                <label>Revalidation</label>
+            </value>
+            <value>
+                <fullName>LLMJudge</fullName>
+                <default>false</default>
+                <label>LLM Judge</label>
+            </value>
+            <value>
+                <fullName>AutoPilot</fullName>
+                <default>false</default>
+                <label>AutoPilot</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

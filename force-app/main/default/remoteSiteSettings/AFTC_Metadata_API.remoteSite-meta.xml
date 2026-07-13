@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RemoteSiteSetting xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AFTC_Metadata_API</fullName>
+    <description>Allows Metadata API SOAP callouts for agent script retrieval. Update url to your org domain (Setup &gt; Company Information &gt; Instance URL) if callouts fail.</description>
+    <disableProtocolSecurity>false</disableProtocolSecurity>
+    <isActive>true</isActive>
+    <url>https://test.salesforce.com</url>
+</RemoteSiteSetting>

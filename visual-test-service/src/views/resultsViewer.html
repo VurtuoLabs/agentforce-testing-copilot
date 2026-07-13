@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Test Results - {{runId}}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      margin: 0;
+      padding: 1.5rem;
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem;
+      color: #0f172a;
+    }
+    .subtitle {
+      font-size: 0.875rem;
+      color: #64748b;
+      margin-bottom: 1.5rem;
+    }
+    .stats {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+    }
+    .stat.passed { border-color: #10b981; background: rgba(16, 185, 129, 0.06); }
+    .stat.failed { border-color: #ef4444; background: rgba(239, 68, 68, 0.06); }
+    .stat.error { border-color: #f59e0b; background: rgba(245, 158, 11, 0.06); }
+    .stat-num { font-weight: 700; font-size: 1rem; }
+    .stat-label { color: #64748b; font-size: 0.75rem; }
+    .results { display: flex; flex-direction: column; gap: 1rem; }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+    }
+    .badge.pass { color: #0d7a51; background: rgba(16, 185, 129, 0.15); }
+    .badge.fail { color: #c23934; background: rgba(239, 68, 68, 0.15); }
+    .badge.rendered { color: #0d7a51; background: rgba(16, 185, 129, 0.15); }
+    .badge.error { color: #c23934; background: rgba(239, 68, 68, 0.15); }
+    .badge.timeout { color: #b45309; background: rgba(245, 158, 11, 0.15); }
+    .badge.other { color: #6366f1; background: rgba(99, 102, 241, 0.15); }
+    .latency { margin-left: auto; font-size: 0.75rem; color: #64748b; }
+    .card-body { padding: 1rem; }
+    .row { margin-bottom: 0.5rem; font-size: 0.875rem; }
+    .row:last-child { margin-bottom: 0; }
+    .label { font-weight: 600; color: #64748b; font-size: 0.6875rem; text-transform: uppercase; margin-right: 0.5rem; }
+    .value { color: #334155; }
+    .failure { color: #c23934; background: rgba(239, 68, 68, 0.06); padding: 0.5rem; border-radius: 0.25rem; margin-top: 0.5rem; }
+    .screenshot-wrap {
+      margin-top: 1rem;
+      text-align: center;
+    }
+    .screenshot-wrap img {
+      max-width: 100%;
+      max-height: 400px;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.375rem;
+      cursor: pointer;
+    }
+    .screenshot-wrap img:hover { opacity: 0.95; }
+    .empty { text-align: center; padding: 3rem; color: #64748b; }
+    .loading { text-align: center; padding: 3rem; color: #64748b; }
+    .error-box {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid #ef4444;
+      color: #c23934;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal.open { display: flex; }
+    .modal img {
+      max-width: 95vw;
+      max-height: 95vh;
+      border-radius: 0.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .run-status { font-size: 0.875rem; color: #64748b; }
+    .turns { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem; }
+    .turn-card { border: 1px solid #e2e8f0; border-radius: 0.375rem; padding: 0.75rem; background: #f8fafc; }
+    .turn-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .turn-body .screenshot-wrap { margin-top: 0.5rem; }
+    .turn-body .screenshot-wrap img { max-height: 250px; }
+    .config-section {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .config-section h2 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 0.75rem;
+    }
+    .config-row { margin-bottom: 0.5rem; font-size: 0.875rem; }
+    .config-row:last-child { margin-bottom: 0; }
+    .config-label { font-weight: 600; color: #64748b; min-width: 100px; display: inline-block; }
+    .config-value { color: #334155; word-break: break-all; }
+    .config-value a { color: #3b82f6; text-decoration: none; }
+    .config-value a:hover { text-decoration: underline; }
+    .test-cases-list { margin-top: 0.5rem; }
+    .test-case-input {
+      border: 1px solid #e2e8f0;
+      border-radius: 0.375rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      background: #f8fafc;
+      font-size: 0.8125rem;
+    }
+    .test-case-input:last-child { margin-bottom: 0; }
+    .tc-id { font-family: monospace; font-size: 0.75rem; color: #64748b; margin-bottom: 0.25rem; }
+    .tc-utterance { font-weight: 500; color: #0f172a; margin-bottom: 0.125rem; }
+    .tc-expected { color: #6366f1; font-style: italic; }
+    .tc-meta { font-size: 0.6875rem; color: #94a3b8; margin-top: 0.25rem; }
+    .tc-steps { margin-top: 0.5rem; padding-left: 1rem; border-left: 2px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Visual Test Results</h1>
+    <p class="subtitle">Run ID: <code id="run-id"></code> · Test Run: <code id="test-run-id"></code></p>
+
+    <div id="loading" class="loading">Loading results…</div>
+    <div id="error-box" class="error-box" style="display:none"></div>
+    <div id="config-section" class="config-section" style="display:none"></div>
+    <div id="content" style="display:none">
+      <div class="stats" id="stats"></div>
+      <div class="results" id="results"></div>
+    </div>
+    <div id="empty" class="empty" style="display:none">No results found for this run.</div>
+  </div>
+
+  <div id="modal" class="modal" onclick="closeModal()">
+    <button class="modal-close" onclick="closeModal()">Close</button>
+    <img id="modal-img" src="" alt="Screenshot" onclick="event.stopPropagation()">
+  </div>
+
+  <script>
+    const data = {{DATA}};
+    const runId = '{{RUN_ID}}';
+
+    function render() {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('run-id').textContent = runId;
+      document.getElementById('test-run-id').textContent = data.testRunId || '—';
+
+      // Salesforce request section
+      if (data.channelUrl || (data.testCases && data.testCases.length > 0) || data.callbackUrl || data.startedAt) {
+        document.getElementById('config-section').style.display = 'block';
+        let configHtml = '<h2>Request from Salesforce</h2>';
+        if (data.channelUrl) {
+          configHtml += `<div class="config-row"><span class="config-label">Channel URL:</span> <span class="config-value"><a href="${escapeHtml(data.channelUrl)}" target="_blank" rel="noopener">${escapeHtml(data.channelUrl)}</a></span></div>`;
+        }
+        if (data.callbackUrl) {
+          configHtml += `<div class="config-row"><span class="config-label">Callback URL:</span> <span class="config-value">${escapeHtml(data.callbackUrl)}</span></div>`;
+        }
+        if (data.startedAt) {
+          configHtml += `<div class="config-row"><span class="config-label">Started:</span> <span class="config-value">${escapeHtml(data.startedAt)}</span></div>`;
+        }
+        if (data.completedAt) {
+          configHtml += `<div class="config-row"><span class="config-label">Completed:</span> <span class="config-value">${escapeHtml(data.completedAt)}</span></div>`;
+        }
+        if (data.testCases && data.testCases.length > 0) {
+          configHtml += '<div class="config-row"><span class="config-label">Test Cases:</span> <span class="config-value">' + data.testCases.length + ' case(s)</span></div>';
+          configHtml += '<div class="test-cases-list">';
+          data.testCases.forEach((tc, idx) => {
+            let tcHtml = '<div class="test-case-input">';
+            const metaParts = [tc.externalId || tc.id, tc.category, tc.subcategory, tc.severity, tc.testMode].filter(Boolean).map(escapeHtml);
+            tcHtml += '<div class="tc-id">' + metaParts.join(' · ') + (tc.isMultiTurn ? ' · Multi-turn' : '') + '</div>';
+            tcHtml += '<div class="tc-utterance">' + escapeHtml(tc.utterance || '(no utterance)') + '</div>';
+            if (tc.expectedOutcome) tcHtml += '<div class="tc-expected">Expected: ' + escapeHtml(tc.expectedOutcome) + '</div>';
+            if (tc.expectedTopic) tcHtml += '<div class="tc-meta">Expected Topic: ' + escapeHtml(tc.expectedTopic) + '</div>';
+            if (tc.expectedActions) tcHtml += '<div class="tc-meta">Expected Actions: ' + escapeHtml(tc.expectedActions) + '</div>';
+            if (tc.steps && tc.steps.length > 0) {
+              tcHtml += '<div class="tc-steps">';
+              tc.steps.forEach(s => {
+                tcHtml += '<div class="tc-utterance">Turn ' + (s.turnNumber || '') + ': ' + escapeHtml(s.utterance || '') + '</div>';
+                if (s.expectedOutcome) tcHtml += '<div class="tc-expected">Expected: ' + escapeHtml(s.expectedOutcome) + '</div>';
+              });
+              tcHtml += '</div>';
+            }
+            tcHtml += '</div>';
+            configHtml += tcHtml;
+          });
+          configHtml += '</div>';
+        }
+        document.getElementById('config-section').innerHTML = configHtml;
+      }
+
+      if (data.error && !data.results?.length && data.status !== 'running') {
+        document.getElementById('error-box').style.display = 'block';
+        document.getElementById('error-box').textContent = data.error;
+      }
+
+      if (data.status === 'running') {
+        document.getElementById('empty').style.display = 'block';
+        document.getElementById('empty').innerHTML = 'Test is still running… <a href="javascript:location.reload()">Refresh</a>';
+        return;
+      }
+
+      if (!data.results || data.results.length === 0) {
+        document.getElementById('empty').style.display = 'block';
+        document.getElementById('empty').textContent = 'No results found for this run.';
+        return;
+      }
+
+      document.getElementById('content').style.display = 'block';
+
+      const passed = data.results.filter(r => r.passed).length;
+      const failed = data.results.length - passed;
+      const errors = data.results.filter(r => {
+        const s = (r.visualStatus || '').toLowerCase();
+        return s === 'error' || s === 'timeout';
+      }).length;
+      const passRate = data.results.length ? Math.round((passed / data.results.length) * 100) : 0;
+
+      const statsHtml = `
+        <div class="stat"><span class="stat-num">${data.results.length}</span><span class="stat-label">Total</span></div>
+        <div class="stat passed"><span class="stat-num">${passed}</span><span class="stat-label">Passed</span></div>
+        <div class="stat failed"><span class="stat-num">${failed}</span><span class="stat-label">Failed</span></div>
+        ${errors > 0 ? `<div class="stat error"><span class="stat-num">${errors}</span><span class="stat-label">Visual Errors</span></div>` : ''}
+        <div class="stat"><span class="stat-num">${passRate}%</span><span class="stat-label">Pass Rate</span></div>
+      `;
+      document.getElementById('stats').innerHTML = statsHtml;
+
+      const resultsHtml = data.results.map((r, i) => {
+        const tc = (data.testCases || []).find(t => t.id === r.testCaseId) || (data.testCases || [])[i] || {};
+        const utterance = tc.utterance || (tc.steps && tc.steps[0] ? tc.steps[0].utterance : '');
+        const statusClass = r.passed ? 'pass' : 'fail';
+        const visualClass = (r.visualStatus || '').toLowerCase();
+        const vsBadge = visualClass === 'rendered' ? 'rendered' : visualClass === 'error' ? 'error' : visualClass === 'timeout' ? 'timeout' : 'other';
+        const screenshotHtml = r.screenshotBase64
+          ? `<div class="screenshot-wrap"><img src="data:image/png;base64,${r.screenshotBase64}" alt="Screenshot" onclick="openModal(this.src)"></div>`
+          : '';
+        const turnsHtml = (r.turnResults || []).map(t => {
+          const tImg = t.screenshotBase64 ? `<div class="screenshot-wrap"><img src="data:image/png;base64,${t.screenshotBase64}" alt="Turn screenshot" onclick="openModal(this.src)"></div>` : '';
+          return `<div class="turn-card">
+            <div class="turn-header"><span class="badge ${t.passed ? 'pass' : 'fail'}">Turn ${t.turnNumber}</span> <span class="latency">${t.latencyMs != null ? t.latencyMs + 'ms' : ''}</span></div>
+            <div class="turn-body">
+              <div class="row"><span class="label">User:</span> <span class="value">${escapeHtml((t.utterance || '').substring(0, 200))}</span></div>
+              ${t.responseText ? `<div class="row"><span class="label">Response:</span> <span class="value">${escapeHtml(t.responseText.substring(0, 300))}${t.responseText.length > 300 ? '…' : ''}</span></div>` : ''}
+              ${t.failureReason ? `<div class="row failure">${escapeHtml(t.failureReason)}</div>` : ''}
+              ${tImg}
+            </div>
+          </div>`;
+        }).join('');
+        const hasTurns = (r.turnResults || []).length > 0;
+        return `
+          <div class="card">
+            <div class="card-header">
+              <span class="badge ${statusClass}">${r.passed ? 'Pass' : 'Fail'}</span>
+              ${r.visualStatus ? `<span class="badge ${vsBadge}">${r.visualStatus}</span>` : ''}
+              ${hasTurns ? `<span class="badge other">${r.turnResults.length} turns</span>` : ''}
+              <span class="latency">${r.latencyMs != null ? r.latencyMs + 'ms' : '—'}</span>
+            </div>
+            <div class="card-body">
+              ${utterance ? `<div class="row"><span class="label">Utterance:</span> <span class="value">${escapeHtml(utterance)}</span></div>` : ''}
+              ${r.failureReason ? `<div class="row failure"><span class="label">Failure:</span> <span class="value">${escapeHtml(r.failureReason)}</span></div>` : ''}
+              ${!hasTurns && r.responseText ? `<div class="row"><span class="label">Response:</span> <span class="value">${escapeHtml(r.responseText.substring(0, 500))}${r.responseText.length > 500 ? '…' : ''}</span></div>` : ''}
+              ${hasTurns ? `<div class="turns">${turnsHtml}</div>` : ''}
+              ${!hasTurns ? screenshotHtml : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('results').innerHTML = resultsHtml;
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    function openModal(src) {
+      document.getElementById('modal-img').src = src;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    if (data && data.runId) {
+      render();
+    } else {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('empty').style.display = 'block';
+      document.getElementById('empty').textContent = 'Run not found or no data available.';
+    }
+  </script>
+</body>
+</html>

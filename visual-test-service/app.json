@@ -1,0 +1,37 @@
+{
+  "name": "aftc-visual-test-service",
+  "description": "Playwright-based visual testing service for Agentforce agents",
+  "buildpacks": [
+    { "url": "https://github.com/playwright-community/heroku-playwright-buildpack" },
+    { "url": "heroku/nodejs" }
+  ],
+  "env": {
+    "API_KEY": {
+      "description": "API key for authenticating requests from Salesforce",
+      "required": true
+    },
+    "SF_LOGIN_URL": {
+      "description": "Salesforce login URL",
+      "value": "https://login.salesforce.com"
+    },
+    "SF_CLIENT_ID": {
+      "description": "Connected App client ID for pushing results back to Salesforce",
+      "required": true
+    },
+    "SF_CLIENT_SECRET": {
+      "description": "Connected App client secret (OAuth 2.0 client credentials flow)",
+      "required": true
+    },
+    "PLAYWRIGHT_BROWSERS_PATH": {
+      "description": "Path for Playwright browser binaries",
+      "value": "0"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "stack": "heroku-22"
+}

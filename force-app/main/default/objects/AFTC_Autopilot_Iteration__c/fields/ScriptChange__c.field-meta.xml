@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ScriptChange__c</fullName>
+    <label>Script Change</label>
+    <type>Lookup</type>
+    <referenceTo>AFTC_Script_Change__c</referenceTo>
+    <relationshipLabel>Autopilot Iterations</relationshipLabel>
+    <relationshipName>Autopilot_Iterations</relationshipName>
+    <required>false</required>
+</CustomField>

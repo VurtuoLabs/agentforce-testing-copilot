@@ -1,0 +1,173 @@
+<template>
+    <div class="analyzer">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Result Analyzer</h1>
+                <p class="page-subtitle">Failure pattern clustering and LLM-powered root cause analysis</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={isRefreshing} title="Refresh findings and runs"></lightning-button>
+                <lightning-button label="Analyze Run" icon-name="utility:apex" variant="brand"
+                    onclick={handleAnalyze} disabled={analyzeRunDisabled}
+                    title={analyzeRunDisabledTitle}></lightning-button>
+            </div>
+        </div>
+
+        <template if:true={showRunSelector}>
+            <div class="run-select">
+                <lightning-combobox label="Select Test Run" value={selectedRunId}
+                    options={runOptions} onchange={handleRunChange}></lightning-combobox>
+            </div>
+        </template>
+
+        <div class="stats-row">
+            <c-aftc-stat-card value={totalFindings} label="Findings" icon-name="utility:warning" variant="orange"></c-aftc-stat-card>
+            <c-aftc-stat-card value={criticalCount} label="Critical" icon-name="utility:error" variant="red"></c-aftc-stat-card>
+            <c-aftc-stat-card value={affectedTests} label="Affected Tests" icon-name="utility:science" variant="purple"></c-aftc-stat-card>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Failure Patterns</span>
+            </div>
+            <template if:true={hasFindings}>
+                <lightning-datatable key-field="id" data={findingsList} columns={findingColumns}
+                    hide-checkbox-column onrowaction={handleFindingAction}></lightning-datatable>
+            </template>
+            <template if:false={hasFindings}>
+                <div class="empty-state">No findings yet. Click "Analyze Run" to start analysis.</div>
+            </template>
+        </div>
+
+        <template if:true={selectedFinding}>
+            <div class="card root-cause-card">
+                <div class="card-header">
+                    <span class="card-title">Root Cause Analysis — {selectedFinding.type}</span>
+                    <c-aftc-status-badge status={selectedFinding.severityBadge}></c-aftc-status-badge>
+                </div>
+                <div class="analysis-content">
+                    <div class="analysis-section pattern-summary">
+                        <h4>Failure Pattern</h4>
+                        <p>{selectedFinding.pattern}</p>
+                    </div>
+                    <div class="detail-tabs">
+                        <button class={rootCauseTabClass} data-tab="rootCause"
+                            onclick={handleDetailTabClick}>Root Cause</button>
+                        <button class={promptTabClass} data-tab="prompt"
+                            onclick={handleDetailTabClick}>Prompt</button>
+                    </div>
+                    <div class="detail-panel">
+                        <template if:true={isRootCauseTab}>
+                            <div class="detail-section">
+                                <template if:true={selectedFinding.rootCause}>
+                                    <c-aftc-markdown-display content={selectedFinding.rootCause}></c-aftc-markdown-display>
+                                </template>
+                                <template if:false={selectedFinding.rootCause}>
+                                    <p class="empty-detail">No root cause analysis available.</p>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:true={isPromptTab}>
+                            <div class="detail-section">
+                                <template if:true={selectedFinding.promptSent}>
+                                    <p class="prompt-hint">The exact prompt used for root cause analysis.</p>
+                                    <c-aftc-code-block code={selectedFinding.promptSent} language="text"></c-aftc-code-block>
+                                </template>
+                                <template if:false={selectedFinding.promptSent}>
+                                    <p class="empty-detail">No prompt available.</p>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="analysis-actions">
+                        <lightning-button variant="brand" label="Generate Fix Recommendations for All Findings"
+                            icon-name="utility:sparkle" onclick={handleGenerateFix}
+                            disabled={generateFixDisabled}></lightning-button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template if:true={showRecommendModal}>
+            <section class="prompt-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="recommend-modal-title">
+                <div class="prompt-modal">
+                    <div class="prompt-modal-header">
+                        <h2 id="recommend-modal-title">Prompt to be sent for recommendation generation</h2>
+                        <lightning-button-icon icon-name="utility:close" alternative-text="Close"
+                            onclick={handleCloseRecommendModal}></lightning-button-icon>
+                    </div>
+                    <p class="prompt-modal-hint">Review the prompt below and add any additional instructions. These will be appended after the root cause.</p>
+                    <div class="prompt-select-row">
+                        <lightning-combobox label="LLM Model" value={selectedRecommendModelApiName}
+                            options={modelOptions} onchange={handleRecommendModelChange}
+                            placeholder="Select model (default: GPT-4o)"></lightning-combobox>
+                    </div>
+                    <template if:true={hasMultipleRecommendPrompts}>
+                        <div class="prompt-select-row">
+                            <lightning-combobox label="Finding" value={selectedRecommendPromptIndexStr}
+                                options={recommendPromptPreviewOptions} onchange={handleRecommendPromptIndexChange}></lightning-combobox>
+                        </div>
+                    </template>
+                    <div class="prompt-content">
+                        <label class="prompt-label">Current prompt</label>
+                        <c-aftc-code-block code={currentRecommendPromptText} language="text"></c-aftc-code-block>
+                    </div>
+                    <div class="prompt-additional-section">
+                        <label class="prompt-label" for="recommend-additional">Additional instructions (optional)</label>
+                        <textarea id="recommend-additional" class="prompt-textarea prompt-textarea-small"
+                            oninput={handleRecommendAdditionalInput}
+                            placeholder="Add any extra context or instructions to append after the root cause...">{recommendAdditionalInstructions}</textarea>
+                    </div>
+                    <div class="prompt-modal-actions">
+                        <lightning-button label="Generate Recommendations" variant="brand" icon-name="utility:sparkle"
+                            onclick={handleRunRecommendationsFromModal}></lightning-button>
+                        <lightning-button label="Cancel" onclick={handleCloseRecommendModal}></lightning-button>
+                    </div>
+                </div>
+            </section>
+        </template>
+
+        <template if:true={showPromptModal}>
+            <section class="prompt-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="prompt-modal-title">
+                <div class="prompt-modal">
+                    <div class="prompt-modal-header">
+                        <h2 id="prompt-modal-title">Prompt to be sent to LLM</h2>
+                        <lightning-button-icon icon-name="utility:close" alternative-text="Close"
+                            onclick={handleClosePromptModal}></lightning-button-icon>
+                    </div>
+                    <p class="prompt-modal-hint">Edit the prompt below, add your own instructions, or copy to use with your own tool.</p>
+                    <div class="prompt-select-row">
+                        <lightning-combobox label="LLM Model" value={selectedModelApiName}
+                            options={modelOptions} onchange={handleModelChange}
+                            placeholder="Select model (default: GPT-4o)"></lightning-combobox>
+                    </div>
+                    <template if:true={hasMultiplePrompts}>
+                        <div class="prompt-select-row">
+                            <lightning-combobox label="Failure cluster" value={selectedPromptIndexStr}
+                                options={promptPreviewOptions} onchange={handlePromptIndexChange}></lightning-combobox>
+                        </div>
+                    </template>
+                    <div class="prompt-content">
+                        <label class="prompt-label" for="main-prompt">Prompt (editable)</label>
+                        <textarea id="main-prompt" class="prompt-textarea" oninput={handlePromptInput}
+                            placeholder="Edit the prompt here...">{editablePromptText}</textarea>
+                    </div>
+                    <div class="prompt-additional-section">
+                        <label class="prompt-label" for="additional-prompt">Additional instructions (optional)</label>
+                        <textarea id="additional-prompt" class="prompt-textarea prompt-textarea-small"
+                            oninput={handleAdditionalPromptInput}
+                            placeholder="Add any extra context or instructions to append to the prompt...">{additionalPromptText}</textarea>
+                    </div>
+                    <div class="prompt-modal-actions">
+                        <lightning-button label="Copy" icon-name="utility:copy" onclick={handleCopyPrompt}></lightning-button>
+                        <lightning-button label="Run Analysis" variant="brand" icon-name="utility:apex"
+                            onclick={handleRunAnalysisFromModal} disabled={analyzeRunDisabled}
+                            title={analyzeRunDisabledTitle}></lightning-button>
+                        <lightning-button label="Cancel" onclick={handleClosePromptModal}></lightning-button>
+                    </div>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>

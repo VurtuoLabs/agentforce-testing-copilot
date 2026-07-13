@@ -1,0 +1,212 @@
+<template>
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">AgentForce Testing Copilot</h1>
+                <p class="page-subtitle">Unified agent testing command center</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Discover Agents" icon-name="utility:search"
+                    onclick={handleDiscoverAgents}></lightning-button>
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh}></lightning-button>
+            </div>
+        </div>
+
+        <!-- Global Stats -->
+        <div class="stats-grid">
+            <c-aftc-stat-card value={totalAgentsCount} label="Agents" icon-name="utility:bot" variant="purple"></c-aftc-stat-card>
+            <c-aftc-stat-card value={totalTestCases} label="Total Test Cases" icon-name="utility:science" variant="cyan"></c-aftc-stat-card>
+            <c-aftc-stat-card value={totalRunsCount} label="Test Runs" icon-name="utility:clock" variant="orange"></c-aftc-stat-card>
+            <c-aftc-stat-card value={overallPassRate} label="Overall Pass Rate" icon-name="utility:check" variant="green"></c-aftc-stat-card>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <!-- Master-Detail Body -->
+            <div class="master-detail">
+                <!-- Left: Agent Sidebar -->
+                <div class="agent-sidebar">
+                    <div class="sidebar-header">
+                        <span class="sidebar-title">Agents</span>
+                        <span class="agent-count">{totalAgentsCount}</span>
+                    </div>
+                    <div class="search-box">
+                        <lightning-input type="search" placeholder="Search agents..."
+                            value={agentSearchTerm} onchange={handleAgentSearch}
+                            variant="label-hidden"></lightning-input>
+                    </div>
+                    <div class="agent-list">
+                        <template if:true={hasAgents}>
+                            <template for:each={agentListItems} for:item="agent">
+                                <div key={agent.id} class={agent.itemClass}
+                                     data-id={agent.id} onclick={handleSelectAgent}>
+                                    <div class="agent-item-header">
+                                        <lightning-icon icon-name="utility:bot" size="x-small"></lightning-icon>
+                                        <span class="agent-name">{agent.name}</span>
+                                    </div>
+                                    <span class="agent-api-name">{agent.apiName}</span>
+                                    <div class="agent-meta">
+                                        <span class="meta-tag">{agent.topicCount} topics</span>
+                                        <span class="meta-tag">{agent.actionCount} actions</span>
+                                    </div>
+                                    <span class="agent-synced">{agent.lastSynced}</span>
+                                </div>
+                            </template>
+                        </template>
+                        <template if:false={hasAgents}>
+                            <div class="empty-state">
+                                <p>No agents found.</p>
+                                <p class="empty-hint">Click "Discover Agents" to find agents in your org.</p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Right: Workspace -->
+                <div class="workspace">
+                    <template if:true={hasSelectedAgent}>
+                        <!-- Tabs -->
+                        <div class="tab-bar">
+                            <template for:each={tabItems} for:item="tab">
+                                <button key={tab.id} class={tab.tabClass}
+                                        data-tab={tab.id} onclick={handleTabClick}>
+                                    <lightning-icon icon-name={tab.iconName} size="xx-small"></lightning-icon>
+                                    <span>{tab.label}</span>
+                                </button>
+                            </template>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div class="tab-content">
+                            <template if:true={isOverviewTab}>
+                                <c-aftc-agent-explorer agent-id={selectedAgentId}></c-aftc-agent-explorer>
+                            </template>
+                            <template if:true={isTestGenTab}>
+                                <c-aftc-test-generator agent-id={selectedAgentId}></c-aftc-test-generator>
+                            </template>
+                            <template if:true={isTestRunTab}>
+                                <c-aftc-test-runner agent-id={selectedAgentId}
+                                    agent-name={selectedAgentName}></c-aftc-test-runner>
+                            </template>
+                            <template if:true={isTestTeamTab}>
+                                <c-aftc-test-team agent-id={selectedAgentId}></c-aftc-test-team>
+                            </template>
+                            <template if:true={isFindingsTab}>
+                                <c-aftc-result-analyzer agent-id={selectedAgentId}></c-aftc-result-analyzer>
+                            </template>
+                            <template if:true={isLlmJudgeTab}>
+                                <c-aftc-llm-judge agent-id={selectedAgentId}></c-aftc-llm-judge>
+                            </template>
+                            <template if:true={isRecommendationsTab}>
+                                <c-aftc-script-recommender agent-id={selectedAgentId}></c-aftc-script-recommender>
+                            </template>
+                            <template if:true={isPermissionsTab}>
+                                <c-aftc-permission-analyzer agent-id={selectedAgentId}></c-aftc-permission-analyzer>
+                            </template>
+                            <template if:true={isFieldCategorizationTab}>
+                                <c-aftc-field-categorization agent-id={selectedAgentId}></c-aftc-field-categorization>
+                            </template>
+                            <template if:true={isDebugAnalyzerTab}>
+                                <c-aftc-debug-analyzer agent-id={selectedAgentId}></c-aftc-debug-analyzer>
+                            </template>
+                            <template if:true={isReportsTab}>
+                                <c-aftc-reports agent-id={selectedAgentId}></c-aftc-reports>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template if:false={hasSelectedAgent}>
+                        <div class="workspace-empty">
+                            <lightning-icon icon-name="utility:bot" size="large"></lightning-icon>
+                            <h2>Select an Agent</h2>
+                            <p>Choose an agent from the sidebar to view details, generate tests, and run evaluations.</p>
+                            <p class="empty-hint">Or click "Discover Agents" to find agents in your org.</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- Discovery Modal -->
+        <template if:true={showDiscoveryModal}>
+            <section class="modal-overlay" onclick={handleCloseDiscovery}>
+                <div class="modal-container" onclick={handleModalContentClick}>
+                    <div class="modal-header">
+                        <h2 class="modal-title">Discover Org Agents</h2>
+                        <button class="modal-close" onclick={handleCloseDiscovery}>
+                            <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <template if:true={isDiscovering}>
+                            <div class="spinner-container">
+                                <lightning-spinner alternative-text="Discovering agents" size="medium"></lightning-spinner>
+                                <p class="discovering-text">Querying org for Agentforce agents...</p>
+                            </div>
+                        </template>
+                        <template if:false={isDiscovering}>
+                            <template if:true={hasDiscoveredAgents}>
+                                <p class="modal-subtitle">Select agents to sync into the testing platform.</p>
+                                <div class="discovery-list">
+                                    <template for:each={discoveredAgents} for:item="bot">
+                                        <div key={bot.apiName} class="discovery-item">
+                                            <div class="discovery-item-left">
+                                                <template if:false={bot.isSyncedBool}>
+                                                    <lightning-input type="checkbox"
+                                                        data-apiname={bot.apiName}
+                                                        checked={bot.isChecked}
+                                                        onchange={handleBotCheckbox}
+                                                        variant="label-hidden"
+                                                        label={bot.label}>
+                                                    </lightning-input>
+                                                </template>
+                                                <template if:true={bot.isSyncedBool}>
+                                                    <div class="checkbox-placeholder"></div>
+                                                </template>
+                                                <div class="discovery-info">
+                                                    <strong>{bot.label}</strong>
+                                                    <span class="discovery-api">{bot.apiName}</span>
+                                                    <template if:true={bot.description}>
+                                                        <span class="discovery-desc">{bot.description}</span>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                            <div class="discovery-item-right">
+                                                <span class={bot.syncClass}>{bot.syncLabel}</span>
+                                                <template if:false={bot.isSyncedBool}>
+                                                    <lightning-button label="Sync" variant="brand-outline"
+                                                        data-apiname={bot.apiName}
+                                                        onclick={handleSyncSingleAgent}
+                                                        disabled={isSyncing}></lightning-button>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template if:false={hasDiscoveredAgents}>
+                                <div class="empty-state">
+                                    <p>No Agentforce agents found in this org.</p>
+                                </div>
+                            </template>
+                        </template>
+                    </div>
+                    <template if:true={hasSelectedBots}>
+                        <div class="modal-footer">
+                            <lightning-button label="Cancel" onclick={handleCloseDiscovery}></lightning-button>
+                            <lightning-button variant="brand" label={syncButtonLabel}
+                                onclick={handleSyncSelected} disabled={isSyncing}></lightning-button>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>

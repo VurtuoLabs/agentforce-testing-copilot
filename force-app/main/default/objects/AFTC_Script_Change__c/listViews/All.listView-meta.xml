@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+    <columns>NAME</columns>
+    <columns>Agent__c</columns>
+    <columns>Recommendation__c</columns>
+    <columns>DeployStatus__c</columns>
+    <columns>ImprovementDelta__c</columns>
+    <columns>RevalidationRun__c</columns>
+</ListView>

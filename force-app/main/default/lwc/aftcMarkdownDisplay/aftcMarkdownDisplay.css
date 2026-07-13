@@ -1,0 +1,37 @@
+.markdown-display {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #3e3e3c;
+}
+
+.md-heading {
+    font-weight: 600;
+    color: #080707;
+    margin: 1rem 0 0.5rem;
+}
+
+.md-heading:first-child {
+    margin-top: 0;
+}
+
+.md-h4 {
+    font-size: 0.9375rem;
+}
+
+.md-h5 {
+    font-size: 0.875rem;
+    color: #6366f1;
+}
+
+.md-paragraph {
+    margin: 0.5rem 0;
+}
+
+.md-list {
+    margin: 0.5rem 0;
+    padding-left: 1.25rem;
+}
+
+.md-list-item {
+    margin: 0.25rem 0;
+}

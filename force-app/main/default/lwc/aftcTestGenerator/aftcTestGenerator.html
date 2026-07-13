@@ -1,0 +1,461 @@
+<template>
+    <div class="generator">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Test Suite Generator</h1>
+                <p class="page-subtitle">{subtitle}</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Export All CSV" icon-name="utility:download"
+                    onclick={handleExportAll} disabled={isExportAllDisabled}
+                    title="Export all test cases for this agent (single-turn and multi-turn)"></lightning-button>
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={isRefreshing} title="Refresh suites and category counts"></lightning-button>
+                <lightning-button label="Import from MessagingSession" icon-name="utility:chat"
+                    onclick={openImportModal} class="slds-m-right_x-small"></lightning-button>
+                <lightning-button label="Generate with Models API" icon-name="utility:sparkle"
+                    onclick={openGenerateModal}></lightning-button>
+            </div>
+        </div>
+
+        <template if:true={isGenPolling}>
+            <div class="gen-status-card">
+                <div class="gen-status-header">
+                    <div class="gen-status-left">
+                        <span class="gen-status-dot"></span>
+                        <span class="gen-status-suite-name">{genPollSuiteName}</span>
+                        <template if:true={genElapsedText}>
+                            <span class="gen-status-elapsed">Running for {genElapsedText}</span>
+                        </template>
+                    </div>
+                </div>
+                <div class="gen-status-body">
+                    <div class="gen-status-progress">
+                        <c-aftc-progress-ring value={genPollProgress} label="Generated"></c-aftc-progress-ring>
+                    </div>
+                    <div class="gen-status-divider"></div>
+                    <div class="gen-status-metric">
+                        <span class="gen-metric-num gen-metric-created">{genPollCurrentCases}</span>
+                        <span class="gen-metric-lbl">Created</span>
+                    </div>
+                    <div class="gen-status-metric">
+                        <span class="gen-metric-num">{genPollExpectedCases}</span>
+                        <span class="gen-metric-lbl">Expected</span>
+                    </div>
+                    <div class="gen-status-metric">
+                        <span class="gen-metric-num gen-metric-remaining">{genPollRemaining}</span>
+                        <span class="gen-metric-lbl">Remaining</span>
+                    </div>
+                </div>
+                <div class="gen-status-footer">
+                    <span>{genPollStatusText}</span>
+                </div>
+            </div>
+        </template>
+
+        <template if:true={hasSuites}>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-text">
+                        <span class="card-title">Test Suite & Cases</span>
+                        <span class="card-subtitle">Select a suite to view and export test cases</span>
+                    </div>
+                </div>
+                <div class="suite-selector-section">
+                    <div class="suite-combobox-wrap">
+                        <lightning-combobox label="Select Test Suite" value={selectedSuiteId}
+                            options={suiteOptions} onchange={handleSuiteChange}
+                            placeholder="Choose a test suite"></lightning-combobox>
+                    </div>
+                    <template if:true={selectedSuiteId}>
+                        <div class="suite-toolbar">
+                            <div class="view-toggle">
+                                <span class="toolbar-label">View:</span>
+                                <div class="toggle-buttons">
+                                    <button class={listToggleClass} data-mode="list"
+                                        onclick={handleViewModeChange} title="List view">
+                                        <lightning-icon icon-name="utility:list" size="x-small"></lightning-icon>
+                                        <span>List</span>
+                                    </button>
+                                    <button class={cardToggleClass} data-mode="card"
+                                        onclick={handleViewModeChange} title="Card view">
+                                        <lightning-icon icon-name="utility:apps" size="x-small"></lightning-icon>
+                                        <span>Card</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <lightning-button label="Export CSV" icon-name="utility:download"
+                                onclick={handleExport} disabled={isLoadingSuiteCases}
+                                title="Export test cases to CSV"></lightning-button>
+                        </div>
+                    </template>
+                </div>
+                <template if:true={selectedSuiteId}>
+                    <template if:true={isLoadingSuiteCases}>
+                        <div class="spinner-container">
+                            <lightning-spinner alternative-text="Loading test cases" size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    <template if:false={isLoadingSuiteCases}>
+                        <template if:true={hasSelectedSuiteExportData}>
+                            <template if:true={isListView}>
+                                <div class="turns-table-wrap">
+                                    <table class="turns-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Category</th>
+                                                <th>Severity</th>
+                                                <th>Expected Topic</th>
+                                                <th>Turn #</th>
+                                                <th>Input Utterance</th>
+                                                <th>Expected Outcome</th>
+                                                <th>Turn Topic</th>
+                                                <th>Context</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={selectedSuiteTableRows} for:item="row">
+                                                <tr key={row.rowKey} class={row.rowClass}>
+                                                    <td class={row.nameCellClass}>
+                                                        <template if:true={row.isFirstRowOfCase}>
+                                                            <a href={row.recordUrl} target="_self">{row.name}</a>
+                                                        </template>
+                                                        <template if:false={row.isFirstRowOfCase}>
+                                                            <span class="turn-continuation">{row.nameDisplay}</span>
+                                                        </template>
+                                                    </td>
+                                                    <td>{row.category}</td>
+                                                    <td>{row.severity}</td>
+                                                    <td>{row.expectedTopic}</td>
+                                                    <td>{row.turnNumber}</td>
+                                                    <td class="wrap-cell">{row.utterance}</td>
+                                                    <td class="wrap-cell">{row.expectedOutcome}</td>
+                                                    <td>{row.turnExpectedTopic}</td>
+                                                    <td>{row.dependsOnPrevious}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                            <template if:true={isCardView}>
+                                <div class="test-case-cards">
+                                    <template for:each={selectedSuiteCardGroups} for:item="group">
+                                        <div key={group.caseId} class="test-case-card">
+                                            <div class="tc-card-header">
+                                                <a href={group.recordUrl} class="tc-card-name">{group.name}</a>
+                                                <span class="tc-card-category">{group.category}</span>
+                                            </div>
+                                            <div class="tc-card-meta">
+                                                <span>{group.severity}</span>
+                                                <span>{group.expectedTopic}</span>
+                                                <span>{group.turnCountLabel}</span>
+                                            </div>
+                                            <div class="tc-card-turns">
+                                                <template for:each={group.turns} for:item="turn">
+                                                    <div key={turn.turnKey} class="conversation-turn">
+                                                        <div class="turn-header">
+                                                            <span class="turn-number">Turn {turn.turnNumber}</span>
+                                                            <template if:true={turn.dependsOnPrevious}>
+                                                                <span class="turn-context-badge">Context-dependent</span>
+                                                            </template>
+                                                        </div>
+                                                        <div class="turn-user">
+                                                            <span class="turn-role">User</span>
+                                                            <p class="turn-text">{turn.utterance}</p>
+                                                        </div>
+                                                        <div class="turn-expected">
+                                                            <span class="turn-role">Expected</span>
+                                                            <p class="turn-text">{turn.expectedOutcome}</p>
+                                                            <template if:true={turn.turnExpectedTopic}>
+                                                                <span class="turn-meta">Topic: {turn.turnExpectedTopic}</span>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </template>
+                        <template if:false={hasSelectedSuiteExportData}>
+                            <div class="empty-state">No test cases in this suite.</div>
+                        </template>
+                    </template>
+                </template>
+                <template if:false={selectedSuiteId}>
+                    <div class="empty-state">Select a test suite above to view its test cases.</div>
+                </template>
+            </div>
+        </template>
+
+        <div class="category-grid">
+            <template for:each={categoriesWithCounts} for:item="cat">
+                <div key={cat.id} class="category-card" data-catid={cat.id} onclick={handleCategoryClick}>
+                    <div class={cat.iconClass}>
+                        <lightning-icon icon-name={cat.iconName} size="small"></lightning-icon>
+                    </div>
+                    <h4>{cat.name}</h4>
+                    <p class="cat-desc">{cat.description}</p>
+                    <div class="cat-count">{cat.count}</div>
+                    <p class="cat-label">test cases</p>
+                </div>
+            </template>
+        </div>
+
+        <template if:true={selectedCategoryId}>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-text">
+                        <span class="card-title">{selectedCategoryName} Test Cases</span>
+                        <span class="card-subtitle">Test cases for this category</span>
+                    </div>
+                    <lightning-button-icon icon-name="utility:close" onclick={closeCategoryView}
+                        alternative-text="Close" title="Close"></lightning-button-icon>
+                </div>
+                <template if:true={isLoadingCategoryCases}>
+                    <div class="spinner-container">
+                        <lightning-spinner alternative-text="Loading test cases" size="medium"></lightning-spinner>
+                    </div>
+                </template>
+                <template if:false={isLoadingCategoryCases}>
+                    <div class="suite-toolbar slds-m-bottom_small">
+                        <div class="view-toggle">
+                            <span class="toolbar-label">View:</span>
+                            <div class="toggle-buttons">
+                                <button class={categoryListToggleClass} data-mode="list"
+                                    onclick={handleCategoryViewModeChange} title="List view">
+                                    <lightning-icon icon-name="utility:list" size="x-small"></lightning-icon>
+                                    <span>List</span>
+                                </button>
+                                <button class={categoryCardToggleClass} data-mode="card"
+                                    onclick={handleCategoryViewModeChange} title="Card view">
+                                    <lightning-icon icon-name="utility:apps" size="x-small"></lightning-icon>
+                                    <span>Card</span>
+                                </button>
+                            </div>
+                        </div>
+                        <lightning-button label="Export CSV" icon-name="utility:download"
+                            onclick={handleExportCategory} disabled={isLoadingCategoryCases}
+                            title="Export test cases for this category (single-turn and multi-turn)"></lightning-button>
+                    </div>
+                    <template if:true={hasSelectedCategoryExportData}>
+                        <template if:true={isCategoryListView}>
+                            <div class="turns-table-wrap">
+                                <table class="turns-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Category</th>
+                                            <th>Severity</th>
+                                            <th>Expected Topic</th>
+                                            <th>Turn #</th>
+                                            <th>Input Utterance</th>
+                                            <th>Expected Outcome</th>
+                                            <th>Turn Topic</th>
+                                            <th>Context</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={selectedCategoryTableRows} for:item="row">
+                                            <tr key={row.rowKey} class={row.rowClass}>
+                                                <td class={row.nameCellClass}>
+                                                    <template if:true={row.isFirstRowOfCase}>
+                                                        <a href={row.recordUrl} target="_self">{row.name}</a>
+                                                    </template>
+                                                    <template if:false={row.isFirstRowOfCase}>
+                                                        <span class="turn-continuation">{row.nameDisplay}</span>
+                                                    </template>
+                                                </td>
+                                                <td>{row.category}</td>
+                                                <td>{row.severity}</td>
+                                                <td>{row.expectedTopic}</td>
+                                                <td>{row.turnNumber}</td>
+                                                <td class="wrap-cell">{row.utterance}</td>
+                                                <td class="wrap-cell">{row.expectedOutcome}</td>
+                                                <td>{row.turnExpectedTopic}</td>
+                                                <td>{row.dependsOnPrevious}</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template if:true={isCategoryCardView}>
+                            <div class="test-case-cards">
+                                <template for:each={selectedCategoryCardGroups} for:item="group">
+                                    <div key={group.caseId} class="test-case-card">
+                                        <div class="tc-card-header">
+                                            <a href={group.recordUrl} class="tc-card-name">{group.name}</a>
+                                            <span class="tc-card-category">{group.category}</span>
+                                        </div>
+                                        <div class="tc-card-meta">
+                                            <span>{group.severity}</span>
+                                            <span>{group.expectedTopic}</span>
+                                            <span>{group.turnCountLabel}</span>
+                                        </div>
+                                        <div class="tc-card-turns">
+                                            <template for:each={group.turns} for:item="turn">
+                                                <div key={turn.turnKey} class="conversation-turn">
+                                                    <div class="turn-header">
+                                                        <span class="turn-number">Turn {turn.turnNumber}</span>
+                                                        <template if:true={turn.dependsOnPrevious}>
+                                                            <span class="turn-context-badge">Context-dependent</span>
+                                                        </template>
+                                                    </div>
+                                                    <div class="turn-user">
+                                                        <span class="turn-role">User</span>
+                                                        <p class="turn-text">{turn.utterance}</p>
+                                                    </div>
+                                                    <div class="turn-expected">
+                                                        <span class="turn-role">Expected</span>
+                                                        <p class="turn-text">{turn.expectedOutcome}</p>
+                                                        <template if:true={turn.turnExpectedTopic}>
+                                                            <span class="turn-meta">Topic: {turn.turnExpectedTopic}</span>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </template>
+                    <template if:false={hasSelectedCategoryExportData}>
+                        <div class="empty-state">No test cases found for this category. Generate test cases first.</div>
+                    </template>
+                </template>
+            </div>
+        </template>
+
+        <template if:true={showModal}>
+            <section class="modal-overlay" onclick={closeModal}>
+                <div class="modal" onclick={stopPropagation}>
+                    <div class="modal-header">
+                        <h3>Generate Test Cases</h3>
+                        <lightning-button-icon icon-name="utility:close" onclick={closeModal}></lightning-button-icon>
+                    </div>
+                    <div class="modal-body">
+                        <lightning-combobox label="Target Agent" value={selectedAgent}
+                            options={agentOptions} onchange={handleAgentChange}></lightning-combobox>
+                        <lightning-input label="Suite Name" value={suiteName}
+                            onchange={handleSuiteNameChange} class="slds-m-top_small"></lightning-input>
+                        <lightning-input type="number" label="Test cases per dimension" value={casesPerCategory}
+                            min="1" max="300" onchange={handleCasesPerCategoryChange}
+                            class="slds-m-top_small"
+                            field-level-help="Number of test cases to generate for each selected dimension (1–300)"></lightning-input>
+                        <lightning-combobox label="LLM Model" value={selectedModel}
+                            options={modelOptions} onchange={handleModelChange}
+                            class="slds-m-top_small"
+                            field-level-help="Salesforce Models API model for test case generation. See Supported Models in Agentforce docs."></lightning-combobox>
+                        <lightning-input label="Domain / Industry" value={domainContext}
+                            placeholder="e.g. Retail, Cloud Kicks footwear, Healthcare"
+                            onchange={handleDomainContextChange} class="slds-m-top_small"
+                            field-level-help="Optional. Helps generate more relevant, domain-specific test scenarios."></lightning-input>
+                        <lightning-textarea label="Additional Instructions" value={additionalInstructions}
+                            placeholder="e.g. Focus on order cancellation flows, include timeout scenarios, test multilingual support"
+                            onchange={handleAdditionalInstructionsChange} class="slds-m-top_small"
+                            field-level-help="Optional. Custom guidance to improve test quality—focus areas, edge cases, or constraints."></lightning-textarea>
+                        <div class="slds-m-top_small">
+                            <lightning-input type="checkbox" label="Enable Multi-Turn Conversations"
+                                checked={multiTurnEnabled} onchange={handleMultiTurnToggle}
+                                field-level-help="Generate multi-turn conversation test cases with 2-5 sequential turns per test. Tests context retention, topic switching, and conversation flow."></lightning-input>
+                        </div>
+                        <div class="category-selection slds-m-top_medium">
+                            <div class="selection-header slds-m-bottom_x-small">
+                                <span class="selection-label">Testing dimensions</span>
+                                <span class="selection-hint">{selectedCount} selected</span>
+                            </div>
+                            <div class="selection-actions slds-m-bottom_x-small">
+                                <lightning-button variant="base" label="Select All" onclick={handleSelectAll} class="slds-m-right_x-small"></lightning-button>
+                                <lightning-button variant="base" label="Select None" onclick={handleSelectNone}></lightning-button>
+                            </div>
+                            <div class="category-checkbox-group">
+                                <template for:each={categoriesWithChecked} for:item="cat">
+                                    <div key={cat.id} class="category-checkbox-row">
+                                        <lightning-input type="checkbox" name={cat.id}
+                                            label={cat.name} checked={cat.checked}
+                                            onchange={handleCategoryToggle}></lightning-input>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="custom-category slds-m-top_medium">
+                                <span class="selection-label slds-m-bottom_x-small">Add custom category</span>
+                                <div class="custom-category-input">
+                                    <lightning-input placeholder="Enter custom category name"
+                                        value={customCategoryInput} onchange={handleCustomCategoryInput}
+                                        onkeydown={handleCustomCategoryKeydown}></lightning-input>
+                                    <lightning-button variant="neutral" label="Add" onclick={handleAddCustomCategory}
+                                        class="slds-m-left_x-small"></lightning-button>
+                                </div>
+                                <template if:true={hasCustomCategories}>
+                                    <div class="custom-category-chips slds-m-top_x-small">
+                                        <template for:each={customCategories} for:item="cat">
+                                            <span key={cat} class="custom-chip" data-category={cat} onclick={handleRemoveCustomCategory}>
+                                                {cat}
+                                                <lightning-button-icon icon-name="utility:close" size="xx-small"
+                                                    alternative-text="Remove" class="chip-remove"></lightning-button-icon>
+                                            </span>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <template if:true={isGenerating}>
+                                <div class="modal-gen-loading">
+                                    <lightning-spinner alternative-text="Generating" size="small"></lightning-spinner>
+                                    <span class="modal-gen-loading-text">Starting generation...</span>
+                                </div>
+                            </template>
+                            <template if:false={isGenerating}>
+                                <lightning-button variant="brand" label="Generate Test Cases"
+                                    onclick={handleGenerate}></lightning-button>
+                                <lightning-button label="Cancel" onclick={closeModal}></lightning-button>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </template>
+
+        <template if:true={showImportModal}>
+            <section class="modal-overlay" onclick={closeImportModal}>
+                <div class="modal" onclick={stopPropagation}>
+                    <div class="modal-header">
+                        <h3>Import from MessagingSession</h3>
+                        <lightning-button-icon icon-name="utility:close" onclick={closeImportModal}></lightning-button-icon>
+                    </div>
+                    <div class="modal-body">
+                        <p class="slds-m-bottom_small">Extract conversation turns from MessagingSession records and create multi-turn test cases. Requires Conversation Service APIs enabled.</p>
+                        <lightning-combobox label="Target Suite" value={importSuiteId}
+                            options={importSuiteOptions} onchange={handleImportSuiteChange}
+                            placeholder="Select a test suite"></lightning-combobox>
+                        <lightning-textarea label="MessagingSession IDs" value={importSessionIds}
+                            placeholder="Paste MessagingSession Ids, one per line (e.g. 0Mxx00000000001)"
+                            onchange={handleImportSessionIdsChange} class="slds-m-top_small"
+                            field-level-help="Enter 15 or 18 character Salesforce Ids from MessagingSession records."></lightning-textarea>
+                        <template if:true={importResult}>
+                            <div class="slds-m-top_small import-result">
+                                <template if:true={importResult.success}>
+                                    <p class="result-success">Created {importResult.createdCount} test case(s).</p>
+                                </template>
+                                <template if:true={importResult.errorMessage}>
+                                    <p class="result-errors">{importResult.errorMessage}</p>
+                                </template>
+                            </div>
+                        </template>
+                        <div class="modal-actions slds-m-top_medium">
+                            <lightning-button variant="brand" label="Import"
+                                onclick={handleImport} disabled={isImporting}></lightning-button>
+                            <lightning-button label="Cancel" onclick={closeImportModal}></lightning-button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>

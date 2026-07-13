@@ -1,0 +1,261 @@
+<template>
+    <div class="debug-analyzer">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Debug Log Analyzer</h1>
+                <p class="page-subtitle">Capture, parse &amp; analyze Salesforce debug logs with LLM-powered insights</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={refreshButtonDisabled} title="Refresh log data"></lightning-button>
+                <lightning-button label="Capture Logs" icon-name="utility:download"
+                    onclick={handleCaptureLogs} disabled={isCapturing}></lightning-button>
+                <lightning-button variant="brand" label="Analyze with LLM" icon-name="utility:sparkle"
+                    onclick={handleAnalyze} disabled={analyzeDisabled}></lightning-button>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <c-aftc-stat-card value={infoCount} label="INFO" icon-name="utility:info_alt" variant="cyan"></c-aftc-stat-card>
+            <c-aftc-stat-card value={debugCount} label="DEBUG" icon-name="utility:bug" variant="purple"></c-aftc-stat-card>
+            <c-aftc-stat-card value={warnCount} label="WARN" icon-name="utility:warning" variant="orange"></c-aftc-stat-card>
+            <c-aftc-stat-card value={errorCount} label="ERROR" icon-name="utility:error" variant="red"></c-aftc-stat-card>
+        </div>
+
+        <!-- Loading -->
+        <template if:true={isCapturing}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Capturing logs..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isCapturing}>
+            <!-- Two Column Layout -->
+            <div class="two-col">
+                <!-- Left: Log Stream -->
+                <div class="log-stream-col">
+                    <!-- Log Source Toggle -->
+                    <div class="source-select">
+                        <lightning-combobox label="Log Source" value={logSource}
+                            options={logSourceOptions} onchange={handleLogSourceChange}></lightning-combobox>
+                    </div>
+
+                    <!-- Apex Log Selector (only for apex source) -->
+                    <template if:true={isApexSource}>
+                        <template if:true={hasApexLogs}>
+                            <div class="source-select">
+                                <lightning-combobox label="Select Apex Log" value={selectedApexLogId}
+                                    options={apexLogOptions} onchange={handleApexLogChange}></lightning-combobox>
+                            </div>
+                        </template>
+                    </template>
+
+                    <!-- Filter Pills -->
+                    <div class="filter-bar">
+                        <template for:each={filterItems} for:item="f">
+                            <button key={f.id} class={f.pillClass}
+                                data-filter={f.id} onclick={handleFilterClick}>
+                                {f.label}
+                            </button>
+                        </template>
+                        <template if:true={isCallTreeAvailable}>
+                            <span class="view-divider">|</span>
+                            <template for:each={viewToggleItems} for:item="v">
+                                <button key={v.id} class={v.pillClass}
+                                    data-view={v.id} onclick={handleViewToggle}>
+                                    {v.label}
+                                </button>
+                            </template>
+                        </template>
+                        <span class="entry-count">{totalEntryCount} entries</span>
+                    </div>
+
+                    <!-- Log Metadata -->
+                    <template if:true={hasLogMetadata}>
+                        <div class="metadata-bar">
+                            <lightning-icon icon-name="utility:info" size="x-small" class="metadata-icon"></lightning-icon>
+                            <template for:each={metadataItems} for:item="item">
+                                <span key={item.label} class="metadata-item">
+                                    <span class="metadata-label">{item.label}:</span>
+                                    <span class="metadata-value">{item.value}</span>
+                                </span>
+                            </template>
+                        </div>
+                    </template>
+
+                    <!-- Log Console / Call Tree -->
+                    <div class="card log-console-card">
+                        <div class="card-header">
+                            <span class="card-title">
+                                <template if:true={showCallTree}>Call Tree</template>
+                                <template if:false={showCallTree}>Live Debug Log Stream</template>
+                            </span>
+                            <template if:true={hasEntries}>
+                                <c-aftc-status-badge status={logHealthStatus}></c-aftc-status-badge>
+                            </template>
+                        </div>
+                        <template if:true={showCallTree}>
+                            <div class="call-tree-container">
+                                <template if:true={hasCallTreeData}>
+                                    <template for:each={callTreeWithKeys} for:item="root">
+                                        <c-aftc-call-tree-node key={root.key} node={root} depth={rootDepth}>
+                                        </c-aftc-call-tree-node>
+                                    </template>
+                                </template>
+                                <template if:false={hasCallTreeData}>
+                                    <div class="empty-state">No call tree data for this log.</div>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:true={showLogStream}>
+                        <template if:true={hasFilteredEntries}>
+                            <div class="log-console">
+                                <template for:each={displayEntries} for:item="entry">
+                                    <div key={entry.key} class="log-line">
+                                        <span class="log-time">{entry.timestamp}</span>
+                                        <span class={entry.levelClass}>{entry.levelLabel}</span>
+                                        <span class="log-msg">{entry.message}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:false={hasFilteredEntries}>
+                            <div class="empty-state">
+                                <template if:true={hasEntries}>
+                                    No log entries match the selected filter.
+                                </template>
+                                <template if:false={hasEntries}>
+                                    No log entries captured. Click "Capture Logs" to fetch logs.
+                                </template>
+                            </div>
+                        </template>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Right: Summary & Settings -->
+                <div class="settings-col">
+                    <!-- Log Summary -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Log Summary</span>
+                        </div>
+                        <div class="summary-list">
+                            <div class="summary-item">
+                                <span class="summary-dot dot-info"></span>
+                                <span class="summary-label">INFO</span>
+                                <span class="summary-value">{infoCount} entries</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-dot dot-debug"></span>
+                                <span class="summary-label">DEBUG</span>
+                                <span class="summary-value">{debugCount} entries</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-dot dot-warn"></span>
+                                <span class="summary-label">WARN</span>
+                                <span class="summary-value">{warnCount} entries</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-dot dot-error"></span>
+                                <span class="summary-label">ERROR</span>
+                                <span class="summary-value">{errorCount} entries</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Capture Settings -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Capture Settings</span>
+                        </div>
+                        <div class="settings-body">
+                            <div class="toggle-row">
+                                <label class="toggle-label">
+                                    <input type="checkbox" checked={bulkCapture}
+                                        onchange={handleBulkCaptureChange} />
+                                    <span>Bulk capture mode</span>
+                                </label>
+                            </div>
+                            <div class="toggle-row">
+                                <label class="toggle-label">
+                                    <input type="checkbox" checked={autoParse}
+                                        onchange={handleAutoParseChange} />
+                                    <span>Auto-parse on capture</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Selection -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">LLM Model</span>
+                        </div>
+                        <div class="settings-body">
+                            <lightning-combobox label="Analysis Model" value={selectedModel}
+                                options={modelOptions} onchange={handleModelChange}></lightning-combobox>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LLM Analysis Section -->
+            <template if:true={isAnalyzing}>
+                <div class="spinner-container">
+                    <lightning-spinner alternative-text="Analyzing with LLM..." size="medium"></lightning-spinner>
+                    <p class="analyzing-text">Running LLM-powered analysis...</p>
+                </div>
+            </template>
+
+            <template if:true={hasAnalysis}>
+                <div class="card root-cause-card">
+                    <div class="card-header">
+                        <span class="card-title">LLM-Powered Log Analysis</span>
+                        <span class="model-badge">
+                            <lightning-icon icon-name="utility:sparkle" size="xx-small"></lightning-icon>
+                            AI Insights
+                        </span>
+                    </div>
+
+                    <div class="analysis-content">
+                        <template if:true={analysisResult.criticalFinding}>
+                            <div class="analysis-section">
+                                <h4>Analysis Results</h4>
+                                <div class="critical-finding">
+                                    <strong>Critical Finding:</strong>
+                                    <span>{analysisResult.criticalFinding}</span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template if:true={analysisResult.rootCause}>
+                            <div class="analysis-section">
+                                <h4>Root Cause</h4>
+                                <c-aftc-markdown-display content={analysisResult.rootCause}></c-aftc-markdown-display>
+                            </div>
+                        </template>
+
+                        <template if:true={analysisResult.recommendations}>
+                            <div class="analysis-section">
+                                <h4>Recommendations</h4>
+                                <c-aftc-markdown-display content={analysisResult.recommendations}></c-aftc-markdown-display>
+                            </div>
+                        </template>
+
+                        <template if:true={analysisResult.fullContent}>
+                            <template if:false={analysisResult.criticalFinding}>
+                                <div class="analysis-section">
+                                    <h4>Full Analysis</h4>
+                                    <c-aftc-markdown-display content={analysisResult.fullContent}></c-aftc-markdown-display>
+                                </div>
+                            </template>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

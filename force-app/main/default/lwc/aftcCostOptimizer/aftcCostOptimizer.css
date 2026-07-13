@@ -1,0 +1,76 @@
+:host { display: block; }
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+.page-title { font-size: 1.125rem; font-weight: 700; color: #080707; }
+.page-subtitle { font-size: 0.8125rem; color: #706e6b; margin-top: 0.125rem; }
+
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+
+.card {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+.smart-run { border-color: #10b981; }
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f3f3f3;
+}
+.card-title { font-size: 0.9375rem; font-weight: 600; color: #080707; }
+.card-title.danger { color: #c23934; }
+.card-title.success { color: #0d7a51; }
+
+.cost-center { text-align: center; padding: 1.25rem; }
+.cost-big { font-size: 2.25rem; font-weight: 700; display: block; }
+.cost-big.danger { color: #c23934; }
+.cost-big.success { color: #0d7a51; }
+.cost-detail { color: #706e6b; margin-top: 0.5rem; font-size: 0.8125rem; }
+
+.strat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.strat-item {
+    background: #f4f6f9;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    border-left: 3px solid #6366f1;
+}
+.strat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.375rem;
+    font-size: 0.8125rem;
+    color: #080707;
+}
+.strat-reduction {
+    background: rgba(16, 185, 129, 0.08);
+    color: #0d7a51;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+.strat-desc { font-size: 0.75rem; color: #706e6b; line-height: 1.6; }
+
+.run-select { margin-bottom: 1rem; max-width: 400px; }
+
+.spinner-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+}
+
+@media (max-width: 768px) { .strat-grid, .two-col { grid-template-columns: 1fr; } }

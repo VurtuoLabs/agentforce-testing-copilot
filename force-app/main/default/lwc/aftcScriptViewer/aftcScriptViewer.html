@@ -1,0 +1,67 @@
+<template>
+    <div class="viewer">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Agent Script Viewer</h1>
+                <p class="page-subtitle">View and compare Agent Script versions</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Sync Latest" icon-name="utility:refresh"
+                    onclick={handleSync} disabled={isSyncing}></lightning-button>
+            </div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Current Agent Script</span>
+                        <span class="version-badge">v{currentVersion}</span>
+                    </div>
+                    <template if:true={hasScript}>
+                        <c-aftc-code-block code={currentScript} language="agent-script"></c-aftc-code-block>
+                    </template>
+                    <template if:false={hasScript}>
+                        <div class="empty-state">No script content available. Click "Sync Latest" to fetch from org.</div>
+                    </template>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Version History</span>
+                    </div>
+                    <template if:true={hasSnapshots}>
+                        <template for:each={snapshotsList} for:item="snap">
+                            <div key={snap.id} class={snap.className}
+                                onclick={handleSelectSnapshot} data-id={snap.id}>
+                                <div class="snap-header">
+                                    <strong>{snap.version}</strong>
+                                    <span class="snap-type">{snap.type}</span>
+                                </div>
+                                <p class="snap-date">{snap.date}</p>
+                            </div>
+                        </template>
+                    </template>
+                    <template if:false={hasSnapshots}>
+                        <div class="empty-state">No snapshots yet</div>
+                    </template>
+                </div>
+            </div>
+
+            <template if:true={showDiff}>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Version Diff</span>
+                    </div>
+                    <c-aftc-diff-viewer current-script={diffCurrent} recommended-script={diffNew}
+                        title="Version Comparison"></c-aftc-diff-viewer>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

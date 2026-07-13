@@ -1,0 +1,228 @@
+<template>
+    <div class="test-team">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Test Team</h1>
+                <p class="page-subtitle">Serial autopilot: run test → analyze → generate 1 fix → apply → activate → repeat until 100%</p>
+            </div>
+            <div class="header-actions">
+                <template if:true={isRunning}>
+                    <lightning-button label="Stop" icon-name="utility:stop" variant="destructive"
+                        onclick={handleStop} title="Stop at next checkpoint"></lightning-button>
+                </template>
+                <template if:true={canStart}>
+                    <lightning-button variant="brand" label="Start Autopilot" icon-name="utility:automation"
+                        onclick={handleStart} title="Start the autopilot loop"></lightning-button>
+                </template>
+            </div>
+        </div>
+
+        <template if:false={effectiveAgentId}>
+            <div class="empty-state card">
+                <p>Select an agent from the sidebar to use Test Team autopilot.</p>
+            </div>
+        </template>
+
+        <template if:true={effectiveAgentId}>
+            <div class="config-panel card">
+                <div class="card-header">
+                    <span class="card-title">Configuration</span>
+                </div>
+                <div class="config-grid">
+                    <div class="config-item">
+                        <lightning-combobox label="Test Suite" value={selectedSuiteId}
+                            options={suiteOptions} onchange={handleSuiteChange}
+                            placeholder="Choose a test suite" required></lightning-combobox>
+                    </div>
+                    <div class="config-item">
+                        <lightning-combobox label="Execution Mode" value={selectedMode}
+                            options={modeOptions} onchange={handleModeChange}></lightning-combobox>
+                    </div>
+                    <div class="config-item">
+                        <lightning-combobox label="Judge Model" value={selectedJudgeModel}
+                            options={judgeModelOptions} onchange={handleJudgeChange}></lightning-combobox>
+                    </div>
+                    <div class="config-item">
+                        <lightning-combobox label="Apply Mode" value={applyMode}
+                            options={applyModeOptions} onchange={handleApplyModeChange}
+                            title="Deploy Full Script applies only when 1 recommendation; Replace Section used for multiple"></lightning-combobox>
+                    </div>
+                    <div class="config-item">
+                        <lightning-combobox label="Max Iterations" value={maxIterations}
+                            options={maxIterationOptions} onchange={handleMaxIterationsChange}></lightning-combobox>
+                    </div>
+                </div>
+            </div>
+
+            <template if:true={showStatsBar}>
+                <div class="stats-bar card">
+                    <div class="stat-item stat-refresh">
+                        <lightning-button label="Refresh" icon-name="utility:refresh" variant="neutral"
+                            onclick={handleRefreshActiveRun} disabled={isRefreshingActive}
+                            title="Fetch latest status from backend"></lightning-button>
+                    </div>
+                    <div class="stat-item stat-progress-rings">
+                        <c-aftc-progress-ring value={iterationProgress} label="Iterations"></c-aftc-progress-ring>
+                        <template if:true={lastPassRate}>
+                            <c-aftc-progress-ring value={lastPassRate} label="Pass Rate"></c-aftc-progress-ring>
+                        </template>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Iteration</span>
+                        <span class="stat-value">{currentIteration}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">State</span>
+                        <span class="stat-value state-badge">{state}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Elapsed</span>
+                        <span class="stat-value">{elapsedTime}</span>
+                    </div>
+                    <template if:true={lastPassRate}>
+                        <div class="stat-item">
+                            <span class="stat-label">Last Pass Rate</span>
+                            <span class="stat-value">{lastIterationStats}</span>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:true={isCompleted}>
+                <div class="result-banner success">
+                    <lightning-icon icon-name="utility:success" size="small"></lightning-icon>
+                    <span>Autopilot completed: 100% pass rate achieved in {currentIteration} iteration(s)</span>
+                </div>
+            </template>
+
+            <template if:true={isStopped}>
+                <div class="result-banner stopped">
+                    <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+                    <span>Autopilot stopped. {lastPassRate}% final pass rate.</span>
+                </div>
+            </template>
+
+            <div class="timeline-section card">
+                <div class="card-header">
+                    <span class="card-title">Iteration History</span>
+                    <span class="card-subtitle">{iterationHistory.length} iteration(s)</span>
+                </div>
+                <template if:true={hasIterationHistory}>
+                    <div class="timeline-list">
+                        <template for:each={iterationHistory} for:item="iter">
+                            <div key={iter.id} class="timeline-item">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <span class="timeline-iter">Iteration {iter.iteration}</span>
+                                    <span class="timeline-stats">{iter.passed}/{iter.total} passed ({iter.passRate}%)</span>
+                                    <span class="timeline-time">{iter.timestamp}</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <template if:false={hasIterationHistory}>
+                    <p class="empty-hint">No iterations yet. Start autopilot to begin.</p>
+                </template>
+            </div>
+
+            <div class="log-section card">
+                <div class="card-header">
+                    <span class="card-title">Live Log</span>
+                </div>
+                <div class="log-container">
+                    <template if:true={hasLogEntries}>
+                        <template for:each={logEntries} for:item="entry">
+                            <div key={entry.id} class="log-entry">
+                                <span class="log-time">[{entry.timestamp}]</span>
+                                <span class="log-phase">{entry.phase}:</span>
+                                <span class="log-msg">{entry.message}</span>
+                            </div>
+                        </template>
+                    </template>
+                    <template if:false={hasLogEntries}>
+                        <p class="empty-hint">Log will appear when autopilot runs.</p>
+                    </template>
+                </div>
+            </div>
+
+            <div class="past-run-section card">
+                <div class="card-header">
+                    <span class="card-title">View Past Autopilot Run</span>
+                    <lightning-button label="Refresh" icon-name="utility:refresh" variant="neutral"
+                        onclick={handleRefreshRuns} title="Refresh run list (backend-driven flow)"></lightning-button>
+                </div>
+                <div class="config-item">
+                    <lightning-combobox label="Select run" value={selectedPastRunId}
+                        options={autopilotRunOptions} onchange={handlePastRunChange}
+                        placeholder="-- View past run --"></lightning-combobox>
+                </div>
+                <template if:true={hasPastRunSelected}>
+                    <div class="past-run-summary">
+                        <div class="past-run-summary-header">
+                            <lightning-button label="Refresh" icon-name="utility:refresh" variant="neutral"
+                                onclick={handleRefreshPastRunDetails} disabled={isRefreshingPastRun}
+                                title="Fetch latest status for this run"></lightning-button>
+                        </div>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <span class="stat-label">Status</span>
+                                <span class="stat-value">{pastRunDetails.status}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="stat-label">Final Pass Rate</span>
+                                <span class="stat-value">{pastRunDetails.finalPassRate}%</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="stat-label">Iterations</span>
+                                <span class="stat-value">{pastRunDetails.totalIterations} / {pastRunDetails.maxIterations}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="stat-label">Duration</span>
+                                <span class="stat-value">{pastRunDetails.durationFormatted}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="stat-label">Started</span>
+                                <span class="stat-value">{pastRunDetails.startedAt}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="stat-label">Completed</span>
+                                <span class="stat-value">{pastRunDetails.completedAt}</span>
+                            </div>
+                        </div>
+                        <template if:true={pastRunDetails.errorMessage}>
+                            <p class="error-msg">{pastRunDetails.errorMessage}</p>
+                        </template>
+                    </div>
+                    <div class="past-run-timeline">
+                        <span class="card-subtitle">Iterations ({pastRunDetails.iterations.length})</span>
+                        <div class="timeline-list">
+                            <template for:each={pastRunDetails.iterations} for:item="iter">
+                                <div key={iter.id} class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <span class="timeline-iter">Iteration {iter.iteration}</span>
+                                        <span class="timeline-stats">{iter.passed}/{iter.total} passed ({iter.passRate}%)</span>
+                                        <span class="timeline-time">{iter.timestamp}</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="past-run-logs">
+                        <span class="card-subtitle">Log ({pastRunDetails.logs.length} entries)</span>
+                        <div class="log-container">
+                            <template for:each={pastRunDetails.logs} for:item="entry">
+                                <div key={entry.id} class="log-entry">
+                                    <span class="log-time">[{entry.timestamp}]</span>
+                                    <span class="log-phase">{entry.phase}:</span>
+                                    <span class="log-msg">{entry.message}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
+</template>

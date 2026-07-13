@@ -1,0 +1,120 @@
+<template>
+    <div class="recommender">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Script Recommender</h1>
+                <p class="page-subtitle">AI-generated Agent Script fixes — review, approve, and apply</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={isRefreshing} title="Refresh recommendations and script"></lightning-button>
+            </div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Pending Recommendations</span>
+                    <span class="rec-count">{pendingCount} pending</span>
+                </div>
+
+                <template if:true={hasRecommendations}>
+                    <div class="apply-mode-row">
+                        <label for="apply-mode" class="apply-mode-label">Apply strategy:</label>
+                        <lightning-combobox
+                            id="apply-mode"
+                            value={applyMode}
+                            options={applyModeOptions}
+                            onchange={handleApplyModeChange}
+                            variant="label-hidden"
+                            class="apply-mode-combobox">
+                        </lightning-combobox>
+                        <span class="apply-mode-hint">Replace Section patches in-place. Deploy Full Script uses the complete corrected script (avoids replace failures).</span>
+                    </div>
+                    <template if:true={hasMultipleRecommendations}>
+                    <div class="bulk-actions-row">
+                        <lightning-input type="checkbox" label="Select all" class="select-all-cb"
+                            checked={allSelected} onchange={handleSelectAll}></lightning-input>
+                        <lightning-button variant="brand" label="Apply Selected" icon-name="utility:check"
+                            onclick={handleBulkApprove} disabled={noSelection}></lightning-button>
+                        <lightning-button variant="success" label="Apply & Revalidate Selected" icon-name="utility:refresh"
+                            onclick={handleBulkApplyAndRevalidate} disabled={noSelection}></lightning-button>
+                        <lightning-button label="Reject Selected" icon-name="utility:close" variant="destructive-text"
+                            onclick={handleBulkReject} disabled={noSelection}></lightning-button>
+                        <span class="selected-count">{selectedCount} selected</span>
+                    </div>
+                    </template>
+                    <template for:each={recommendationsList} for:item="rec">
+                        <div key={rec.id} class="rec-item">
+                            <div class="rec-header">
+                                <template if:true={hasMultipleRecommendations}>
+                                <lightning-input type="checkbox" data-id={rec.id}
+                                    checked={rec.selected} onchange={handleSelectOne} class="rec-checkbox"></lightning-input>
+                                </template>
+                                <div>
+                                    <h4>{rec.findingType}: {rec.pattern}</h4>
+                                    <p class="rec-meta">
+                                        <span class={rec.riskClass}>{rec.riskLevel} Risk</span>
+                                        · {rec.expectedImprovement}
+                                    </p>
+                                </div>
+                                <c-aftc-status-badge status={rec.statusBadge}></c-aftc-status-badge>
+                            </div>
+
+                            <div class="rec-reasoning">
+                                <strong>Reasoning:</strong> {rec.reasoning}
+                            </div>
+
+                            <div class="rec-detail-tabs">
+                                <lightning-tabset variant="scoped" class="detail-tabset">
+                                    <lightning-tab label="Recommended Script" value="script">
+                                        <div class="tab-content">
+                                            <c-aftc-diff-viewer
+                                                title={rec.diffTitle}
+                                                current-script={rec.currentScript}
+                                                recommended-script={rec.recommendedScript}>
+                                            </c-aftc-diff-viewer>
+                                        </div>
+                                    </lightning-tab>
+                                    <lightning-tab label="Prompt Sent" value="prompt">
+                                        <div class="tab-content">
+                                            <template if:true={rec.promptSent}>
+                                                <p class="prompt-hint">The exact prompt used for fix generation. Visible for transparency.</p>
+                                                <c-aftc-code-block code={rec.promptSent} language="text"></c-aftc-code-block>
+                                            </template>
+                                            <template if:false={rec.promptSent}>
+                                                <p class="tab-empty">No prompt data available.</p>
+                                            </template>
+                                        </div>
+                                    </lightning-tab>
+                                </lightning-tabset>
+                            </div>
+
+                            <div class="rec-actions">
+                                <lightning-button variant="brand" label="Approve & Apply"
+                                    icon-name="utility:check" onclick={handleApprove}
+                                    data-id={rec.id}></lightning-button>
+                                <lightning-button variant="success" label="Apply & Revalidate"
+                                    icon-name="utility:refresh" onclick={handleApplyAndRevalidate}
+                                    data-id={rec.id}></lightning-button>
+                                <lightning-button label="Reject" icon-name="utility:close"
+                                    variant="destructive-text" onclick={handleReject}
+                                    data-id={rec.id}></lightning-button>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+
+                <template if:false={hasRecommendations}>
+                    <div class="empty-state">No pending recommendations. Run analysis on a test run to generate recommendations.</div>
+                </template>
+            </div>
+        </template>
+    </div>
+</template>

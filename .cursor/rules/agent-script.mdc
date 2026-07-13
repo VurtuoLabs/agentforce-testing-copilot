@@ -1,0 +1,23 @@
+---
+description: Salesforce Agent Script conventions for Agentforce. Apply when editing .agent or .agentScript files.
+globs:
+  - "**/*.agent"
+  - "**/*.agentScript"
+alwaysApply: false
+---
+
+# Agent Script Conventions
+
+When editing Agent Script files, follow these rules:
+
+- **Indentation**: Use spaces only. Never mix tabs and spaces (causes `SyntaxError`).
+- **Booleans**: Use `True` / `False` (capitalized, Python-style), not `true`/`false`.
+- **Variables**: snake_case, no spaces. Use `mutable` or `linked` — never both.
+- **Blocks**: Case-sensitive — `config:`, `system:`, `topic`, not `Config:`.
+- **Template interpolation**: `{!@variables.x}` in prompts; `@variables.x` in conditions/logic.
+- **Transitions**: `@utils.transition to @topic.Name` as tool; `transition to @topic.Name` in instructions.
+- **else if**: Not supported — use sequential `if` blocks.
+
+Required: `default_agent_user` in config; `welcome` and `error` in system.messages.
+
+For full reference, use the **salesforce-agent-script** skill.

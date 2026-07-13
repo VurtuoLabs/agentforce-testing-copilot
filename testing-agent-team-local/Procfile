@@ -1,0 +1,3 @@
+# Single worker avoids concurrent init_db()/create_all() on Postgres (Heroku may set WEB_CONCURRENCY).
+web: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+worker: python -m worker.rq_worker

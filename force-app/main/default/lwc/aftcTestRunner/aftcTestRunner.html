@@ -1,0 +1,242 @@
+<template>
+    <div class="runner">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Test Runner</h1>
+                <p class="page-subtitle">Execute tests via Testing API, Agent API, or Hybrid mode</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={isRefreshing} title="Refresh test runs"></lightning-button>
+                <lightning-button label="Stop All" icon-name="utility:stop" variant="destructive"
+                    onclick={handleStopAll}></lightning-button>
+                <lightning-button variant="brand" label="New Test Run" icon-name="utility:play"
+                    onclick={openNewRunModal}></lightning-button>
+            </div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:true={hasActiveRun}>
+                <div class="active-run card">
+                    <div class="card-header">
+                        <span class="card-title">
+                            <span class="run-dot running"></span>
+                            {activeRunName}
+                        </span>
+                        <div class="run-meta">
+                            <span class="run-time">Running for {activeRunDuration}</span>
+                            <lightning-button label="Pause" icon-name="utility:pause"
+                                variant="destructive" onclick={handlePause}></lightning-button>
+                        </div>
+                    </div>
+                    <div class="run-stats">
+                        <div class="run-stat run-stat-ring">
+                            <c-aftc-progress-ring value={activeRunProgress} label="Progress"></c-aftc-progress-ring>
+                        </div>
+                        <div class="run-stat">
+                            <span class="stat-num passed">{activeRunPassed}</span>
+                            <span class="stat-label">Passed</span>
+                        </div>
+                        <div class="run-stat">
+                            <span class="stat-num failed">{activeRunFailed}</span>
+                            <span class="stat-label">Failed</span>
+                        </div>
+                        <div class="run-stat">
+                            <span class="stat-num remaining">{activeRunRemaining}</span>
+                            <span class="stat-label">Remaining</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar large">
+                        <div class="progress-fill" style={activeRunProgressStyle}></div>
+                    </div>
+                    <div class="run-footer">
+                        <span>Started: {activeRunStartTime}</span>
+                    </div>
+                </div>
+            </template>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Test Run History<template if:true={agentName}> (for {agentName})</template></span>
+                    <template if:true={hasRuns}>
+                        <lightning-button label="Export All Runs CSV" icon-name="utility:download"
+                            onclick={handleExportAllRuns} disabled={isExporting}
+                            title="Export test results from all runs (single-turn and multi-turn)"></lightning-button>
+                    </template>
+                </div>
+                <template if:true={hasRuns}>
+                    <div class="run-history-table-wrap">
+                        <lightning-datatable key-field="id" data={runHistory} columns={runColumns}
+                            hide-checkbox-column onrowaction={handleRowAction}></lightning-datatable>
+                    </div>
+
+                    <!-- Inline results panel - no modal, full page view -->
+                    <template if:true={selectedRunId}>
+                        <div class="inline-results-panel slds-m-top_medium">
+                            <div class="inline-results-header">
+                                <h3 class="inline-results-title">Results - {selectedRunName}</h3>
+                                <div class="inline-results-actions">
+                                    <lightning-button variant="base" label="Export CSV" icon-name="utility:download"
+                                        onclick={handleExportThisRun} disabled={isExporting}
+                                        title="Export this run's test results (single-turn and multi-turn)"></lightning-button>
+                                    <lightning-button variant="base" label="View Full Record"
+                                        icon-name="utility:open" onclick={navigateToTestRun}
+                                        title="Open test run record page"></lightning-button>
+                                    <lightning-button-icon icon-name="utility:close" alternative-text="Close"
+                                        onclick={closeInlineResults} title="Close"></lightning-button-icon>
+                                </div>
+                            </div>
+                            <template if:true={isLoadingResults}>
+                                <div class="spinner-container">
+                                    <lightning-spinner alternative-text="Loading results" size="medium"></lightning-spinner>
+                                </div>
+                            </template>
+                            <template if:false={isLoadingResults}>
+                                <template if:true={hasRunResults}>
+                                    <div class="results-list results-list-inline">
+                                        <template for:each={runResultsWithTurns} for:item="result">
+                                            <div key={result.id} class="result-row">
+                                                <div class="result-main">
+                                                    <span class={result.statusClass}>{result.status}</span>
+                                                    <span class="result-category">{result.category}</span>
+                                                    <span class="result-utterance">{result.utterance}</span>
+                                                    <template if:true={result.isMultiTurn}>
+                                                        <span class="multi-turn-badge">{result.turnLabel}</span>
+                                                    </template>
+                                                </div>
+                                                <div class="result-actions">
+                                                    <template if:true={result.isMultiTurn}>
+                                                        <button class="turns-toggle-btn" data-resultid={result.id}
+                                                            onclick={handleToggleTurnResults} title="Toggle turns">
+                                                            <lightning-icon icon-name={result.expandIcon}
+                                                                size="xx-small"></lightning-icon>
+                                                            <span>Turns {result.turnLabel}</span>
+                                                        </button>
+                                                    </template>
+                                                    <template if:true={result.failureReason}>
+                                                        <span class="result-failure">{result.failureReason}</span>
+                                                    </template>
+                                                </div>
+                                                <template if:true={result.isMultiTurn}>
+                                                    <template if:true={result.isExpanded}>
+                                                        <div class="turns-inline">
+                                                            <template if:true={result.isLoadingTurns}>
+                                                                <div class="turns-loading">
+                                                                    <lightning-spinner alternative-text="Loading turns" size="small"></lightning-spinner>
+                                                                </div>
+                                                            </template>
+                                                            <template if:false={result.isLoadingTurns}>
+                                                                <template for:each={result.turns} for:item="turn">
+                                                                    <div key={turn.id} class="turn-inline-card">
+                                                                        <div class="turn-inline-header">
+                                                                            <span class="turn-number-badge">Turn {turn.turnNumber}</span>
+                                                                            <span class={turn.statusClass}>{turn.status}</span>
+                                                                            <span class="turn-latency">{turn.latency}</span>
+                                                                        </div>
+                                                                        <div class="turn-inline-body">
+                                                                            <div class="turn-msg turn-msg-user"><span class="turn-msg-role">User</span><p>{turn.input}</p></div>
+                                                                            <div class="turn-msg turn-msg-agent"><span class="turn-msg-role">Agent</span><p>{turn.response}</p></div>
+                                                                            <template if:true={turn.expectedOutcome}>
+                                                                                <div class="turn-msg turn-msg-expected"><span class="turn-msg-role">Expected</span><p>{turn.expectedOutcome}</p></div>
+                                                                            </template>
+                                                                            <template if:true={turn.failureReason}>
+                                                                                <div class="turn-failure">{turn.failureReason}</div>
+                                                                            </template>
+                                                                        </div>
+                                                                    </div>
+                                                                </template>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                                <template if:false={hasRunResults}>
+                                    <div class="empty-state">No results found for this run.</div>
+                                </template>
+                            </template>
+                        </div>
+                    </template>
+                </template>
+                <template if:false={hasRuns}>
+                    <div class="empty-state">No test runs yet. Click "New Test Run" to get started.</div>
+                </template>
+            </div>
+        </template>
+
+        <template if:true={showNewRunModal}>
+            <section class="modal-overlay" onclick={closeNewRunModal}>
+                <div class="modal" onclick={stopPropagation}>
+                    <div class="modal-header">
+                        <h3>New Test Run</h3>
+                        <lightning-button-icon icon-name="utility:close" onclick={closeNewRunModal}></lightning-button-icon>
+                    </div>
+                    <div class="modal-body">
+                        <template if:true={agentName}>
+                            <div class="agent-context slds-m-bottom_small">
+                                <lightning-icon icon-name="utility:bot" size="x-small"></lightning-icon>
+                                <span class="agent-context-label">Running tests for: <strong>{agentName}</strong></span>
+                            </div>
+                        </template>
+                        <template if:true={hasSuites}>
+                            <lightning-combobox label="Test Suite" value={selectedSuiteId}
+                                options={suiteOptions} onchange={handleSuiteChange}
+                                placeholder="Select a test suite"></lightning-combobox>
+                        </template>
+                        <template if:false={hasSuites}>
+                            <div class="empty-state empty-state-hint">
+                                <p>No test suites available for this agent.</p>
+                                <p class="empty-hint">Go to the <strong>Test Generation</strong> tab to create a test suite first.</p>
+                            </div>
+                        </template>
+                        <template if:true={hasSuites}>
+                            <lightning-combobox label="Execution Mode" value={effectiveSelectedMode}
+                                options={modeOptions} onchange={handleModeChange}
+                                class="slds-m-top_small"></lightning-combobox>
+                            <lightning-combobox label="Run Type" value={selectedRunType}
+                                options={runTypeOptions} onchange={handleRunTypeChange}
+                                class="slds-m-top_small"></lightning-combobox>
+                            <lightning-combobox label="Judge Model" value={selectedJudgeModel}
+                                options={judgeModelOptions} onchange={handleJudgeModelChange}
+                                class="slds-m-top_small"></lightning-combobox>
+                            <template if:true={isVisualMode}>
+                                <lightning-input type="url" label="Channel URL"
+                                    value={channelUrl} onchange={handleChannelUrlChange}
+                                    placeholder="https://your-site.force.com/agent-page"
+                                    required class="slds-m-top_small"
+                                    message-when-value-missing="Channel URL is required for Visual mode">
+                                </lightning-input>
+                                <div class="slds-box slds-theme_shade slds-m-top_small">
+                                    <p class="slds-text-body_small">
+                                        <lightning-icon icon-name="utility:info" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+                                        Enter the URL where your agent is deployed (Experience Cloud page, embedded service page, etc.).
+                                        The visual test runner will open this URL in a browser and interact with the agent.
+                                    </p>
+                                </div>
+                            </template>
+                            <div class="modal-actions">
+                                <lightning-button variant="brand" label="Start Run" icon-name="utility:play"
+                                    onclick={handleStartRun} disabled={isStarting}></lightning-button>
+                                <lightning-button label="Cancel" onclick={closeNewRunModal}></lightning-button>
+                            </div>
+                        </template>
+                        <template if:false={hasSuites}>
+                            <div class="modal-actions slds-m-top_medium">
+                                <lightning-button label="Close" onclick={closeNewRunModal}></lightning-button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+        </template>
+
+    </div>
+</template>

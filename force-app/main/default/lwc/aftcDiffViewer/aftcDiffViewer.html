@@ -1,0 +1,54 @@
+<template>
+    <div class="diff-viewer">
+        <div class="diff-header">
+            <span class="diff-title">{title}</span>
+            <div class="diff-view-toggle">
+                <lightning-button-group>
+                    <lightning-button label="Inline" data-value="inline"
+                        variant={inlineButtonVariant} onclick={handleViewModeClick}></lightning-button>
+                    <lightning-button label="Side by Side" data-value="side-by-side"
+                        variant={sideBySideButtonVariant} onclick={handleViewModeClick}></lightning-button>
+                </lightning-button-group>
+            </div>
+        </div>
+        <template if:true={isInline}>
+            <div class="diff-content">
+                <template for:each={diffLines} for:item="line">
+                    <div key={line.key} class={line.className}>
+                        <span class="line-num">{line.lineNum}</span>
+                        <span class="line-prefix">{line.prefix}</span>
+                        <span class="line-text">{line.text}</span>
+                    </div>
+                </template>
+            </div>
+        </template>
+        <template if:true={isSideBySide}>
+            <div class="diff-content diff-side-by-side">
+                <div class="diff-column diff-column-left">
+                    <div class="diff-column-header">
+                        <span class="line-num">#</span>
+                        <span class="diff-column-header-label">Current</span>
+                    </div>
+                    <template for:each={diffPairs} for:item="pair">
+                        <div key={pair.leftKey} class={pair.leftClass}>
+                            <span class="line-num">{pair.lineNum}</span>
+                            <span class="line-text">{pair.leftText}</span>
+                        </div>
+                    </template>
+                </div>
+                <div class="diff-column diff-column-right">
+                    <div class="diff-column-header">
+                        <span class="line-num">#</span>
+                        <span class="diff-column-header-label">With Fix</span>
+                    </div>
+                    <template for:each={diffPairs} for:item="pair">
+                        <div key={pair.rightKey} class={pair.rightClass}>
+                            <span class="line-num">{pair.lineNum}</span>
+                            <span class="line-text">{pair.rightText}</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

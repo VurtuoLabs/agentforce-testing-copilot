@@ -1,0 +1,10 @@
+{
+  "plugins": {
+    "parallel": {
+      "enabled": true
+    },
+    "continual-learning": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,34 @@
+<template>
+    <template if:true={hasContent}>
+        <div class="markdown-display">
+            <template for:each={blocks} for:item="block">
+                <template if:true={block.isHeading}>
+                    <h4 key={block.key} class="md-heading md-h4">{block.text}</h4>
+                </template>
+                <template if:true={block.isHeading5}>
+                    <h5 key={block.key} class="md-heading md-h5">{block.text}</h5>
+                </template>
+                <template if:true={block.isParagraph}>
+                    <p key={block.key} class="md-paragraph">
+                        <template for:each={block.segments} for:item="seg">
+                            <template if:true={seg.isBold}><strong key={seg.key}>{seg.content}</strong></template>
+                            <template if:false={seg.isBold}><span key={seg.key}>{seg.content}</span></template>
+                        </template>
+                    </p>
+                </template>
+                <template if:true={block.isList}>
+                    <ul key={block.key} class="md-list">
+                        <template for:each={block.items} for:item="item">
+                            <li key={item.key} class="md-list-item">
+                                <template for:each={item.segments} for:item="seg">
+                                    <template if:true={seg.isBold}><strong key={seg.key}>{seg.content}</strong></template>
+                                    <template if:false={seg.isBold}><span key={seg.key}>{seg.content}</span></template>
+                                </template>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+            </template>
+        </div>
+    </template>
+</template>

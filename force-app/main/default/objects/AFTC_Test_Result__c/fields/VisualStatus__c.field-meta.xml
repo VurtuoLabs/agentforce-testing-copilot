@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VisualStatus__c</fullName>
+    <label>Visual Status</label>
+    <type>Text</type>
+    <length>50</length>
+    <required>false</required>
+    <unique>false</unique>
+    <externalId>false</externalId>
+    <description>Visual-specific status from browser automation (e.g., Rendered, Timeout, ElementNotFound).</description>
+</CustomField>

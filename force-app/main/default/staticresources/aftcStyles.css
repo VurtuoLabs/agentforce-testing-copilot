@@ -1,0 +1,223 @@
+/* ===== AFTC Design System ===== */
+
+/* CSS Variables */
+:root {
+    --aftc-primary: #6366f1;
+    --aftc-primary-light: #818cf8;
+    --aftc-primary-dark: #4f46e5;
+    --aftc-primary-glow: rgba(99, 102, 241, 0.3);
+    --aftc-accent: #06b6d4;
+    --aftc-accent-light: #22d3ee;
+    --aftc-success: #10b981;
+    --aftc-success-light: #34d399;
+    --aftc-warning: #f59e0b;
+    --aftc-warning-light: #fbbf24;
+    --aftc-danger: #ef4444;
+    --aftc-danger-light: #f87171;
+    --aftc-info: #3b82f6;
+
+    --aftc-bg-primary: #0f172a;
+    --aftc-bg-secondary: #1e293b;
+    --aftc-bg-tertiary: #334155;
+    --aftc-bg-card: #1e293b;
+
+    --aftc-text-primary: #f1f5f9;
+    --aftc-text-secondary: #94a3b8;
+    --aftc-text-muted: #64748b;
+
+    --aftc-border: #334155;
+    --aftc-border-light: #475569;
+
+    --aftc-shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --aftc-shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+    --aftc-shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+
+    --aftc-radius-sm: 6px;
+    --aftc-radius-md: 10px;
+    --aftc-radius-lg: 16px;
+    --aftc-radius-xl: 24px;
+
+    --aftc-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== Cards ===== */
+.aftc-card {
+    background: var(--aftc-bg-card);
+    border: 1px solid var(--aftc-border);
+    border-radius: var(--aftc-radius-lg);
+    padding: 24px;
+    transition: var(--aftc-transition);
+}
+
+.aftc-card:hover {
+    border-color: var(--aftc-border-light);
+    box-shadow: var(--aftc-shadow-md);
+}
+
+.aftc-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.aftc-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ===== Grid Layouts ===== */
+.aftc-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.aftc-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.aftc-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.aftc-grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+/* ===== Buttons ===== */
+.aftc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: var(--aftc-radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--aftc-transition);
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.aftc-btn-primary {
+    background: linear-gradient(135deg, var(--aftc-primary), var(--aftc-primary-dark));
+    color: white;
+    box-shadow: 0 2px 8px var(--aftc-primary-glow);
+}
+
+.aftc-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px var(--aftc-primary-glow);
+}
+
+.aftc-btn-secondary {
+    background: var(--aftc-bg-tertiary);
+    color: var(--aftc-text-primary);
+    border-color: var(--aftc-border);
+}
+
+.aftc-btn-success { background: linear-gradient(135deg, var(--aftc-success), #059669); color: white; }
+.aftc-btn-danger { background: linear-gradient(135deg, var(--aftc-danger), #dc2626); color: white; }
+
+/* ===== Tables ===== */
+.aftc-table-container {
+    overflow-x: auto;
+    border-radius: var(--aftc-radius-md);
+    border: 1px solid var(--aftc-border);
+}
+
+.aftc-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.aftc-table thead th {
+    background: var(--aftc-bg-tertiary);
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--aftc-text-secondary);
+    text-align: left;
+}
+
+.aftc-table tbody td {
+    padding: 12px 16px;
+    font-size: 13px;
+    border-top: 1px solid var(--aftc-border);
+}
+
+.aftc-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* ===== Tags ===== */
+.aftc-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.aftc-tag-purple { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+.aftc-tag-cyan { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
+.aftc-tag-green { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.aftc-tag-orange { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+.aftc-tag-red { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+.aftc-tag-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+
+/* ===== Progress Bar ===== */
+.aftc-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--aftc-bg-tertiary);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.aftc-progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+}
+
+.aftc-progress-fill.green { background: linear-gradient(90deg, #10b981, #34d399); }
+.aftc-progress-fill.purple { background: linear-gradient(90deg, #6366f1, #818cf8); }
+.aftc-progress-fill.red { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+/* ===== Animations ===== */
+@keyframes aftcFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes aftcPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.aftc-animate-in { animation: aftcFadeIn 0.4s ease forwards; }
+
+/* ===== Utilities ===== */
+.aftc-flex { display: flex; }
+.aftc-items-center { align-items: center; }
+.aftc-justify-between { justify-content: space-between; }
+.aftc-gap-8 { gap: 8px; }
+.aftc-gap-12 { gap: 12px; }
+.aftc-gap-16 { gap: 16px; }
+.aftc-gap-20 { gap: 20px; }
+.aftc-mt-8 { margin-top: 8px; }
+.aftc-mt-16 { margin-top: 16px; }
+.aftc-mt-20 { margin-top: 20px; }
+.aftc-mb-16 { margin-bottom: 16px; }
+.aftc-mb-20 { margin-bottom: 20px; }
+.aftc-text-sm { font-size: 13px; }
+.aftc-text-xs { font-size: 11.5px; }
+.aftc-text-muted { color: var(--aftc-text-secondary); }
+.aftc-text-center { text-align: center; }
+.aftc-font-bold { font-weight: 700; }
+
+/* ===== Responsive ===== */
+@media (max-width: 1200px) {
+    .aftc-grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .aftc-grid-4, .aftc-grid-3, .aftc-grid-2, .aftc-grid-2-1 {
+        grid-template-columns: 1fr;
+    }
+}

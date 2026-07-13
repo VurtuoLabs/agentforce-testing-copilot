@@ -1,0 +1,21 @@
+{
+  "name": "aftc-visual-test-service",
+  "version": "1.0.0",
+  "description": "Playwright-based visual testing service for Agentforce agents",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "postinstall": "npx playwright install chromium"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "playwright": "^1.49.0",
+    "jsforce": "^3.6.0",
+    "uuid": "^11.0.0",
+    "dotenv": "^16.4.0"
+  }
+}

@@ -1,0 +1,447 @@
+config:
+    developer_name: "Healthcare_Agent"
+    agent_description: "Routes account and case management requests and performs Salesforce CRUD actions."
+    agent_type: "AgentforceServiceAgent"
+    default_agent_user: "merchant_support_agent.fbwvuuhhkfqn@orgfarm.salesforce.com"
+    agent_label: "Healthcare Agent"
+
+variables:
+  EndUserId: linked string
+    source: @MessagingSession.MessagingEndUserId
+    description: "Messaging end user identifier."
+  RoutableId: linked string
+    source: @MessagingSession.Id
+    description: "Messaging session identifier."
+  ContactId: linked string
+    source: @MessagingEndUser.ContactId
+    description: "Contact linked to the messaging end user."
+  last_account_id: mutable string = ""
+    description: "Most recently created, updated, or read Account Id."
+  last_account_name: mutable string = ""
+    description: "Most recently created, updated, or read Account name."
+  last_case_id: mutable string = ""
+    description: "Most recently created, updated, or read Case Id."
+  last_case_number: mutable string = ""
+    description: "Most recently created, updated, or read Case number."
+
+system:
+  messages:
+    welcome: "How can I help with account or case management today?"
+    error: "Sorry, something went wrong while processing that request."
+  instructions: "You are a Salesforce operations assistant. Help users create, update, and read Account and Case records accurately. Ask concise follow-up questions when required details are missing, and do not guess identifiers."
+
+language:
+  default_locale: "en_US"
+  additional_locales: ""
+  all_additional_locales: False
+
+start_agent topic_router:
+  label: "Topic Router"
+  description: "Routes the user to account or case management."
+  reasoning:
+    instructions: ->
+      | Determine whether the user needs account management or case management.
+      | If the request is ambiguous, ask one clarifying question before routing.
+      | Route to the most relevant topic once the intent is clear.
+    actions:
+      go_to_account_management: @utils.transition to @topic.account_management
+        description: "Route to account management."
+      go_to_case_management: @utils.transition to @topic.case_management
+        description: "Route to case management."
+
+topic account_management:
+  label: "Account Management"
+  description: "Create, update, and read Salesforce Account records."
+  actions:
+    create_account:
+      description: "Creates a Salesforce Account record."
+      inputs:
+        operation: string
+          description: "Internal operation code used by the Apex action."
+        accountName: string
+          description: "Account name to create."
+        phone: string
+          description: "Primary phone number."
+        website: string
+          description: "Account website."
+        accountType: string
+          description: "Account type."
+        billingStreet: string
+          description: "Billing street."
+        billingCity: string
+          description: "Billing city."
+        billingState: string
+          description: "Billing state or province."
+        billingPostalCode: string
+          description: "Billing postal code."
+        billingCountry: string
+          description: "Billing country."
+        accountId: string
+          description: "Optional Account Id if the user already knows it."
+      outputs:
+        success: boolean
+          description: "Whether the operation succeeded."
+        message: string
+          description: "Human-readable result message."
+        accountId: string
+          description: "Account record Id."
+        accountName: string
+          description: "Account name."
+        phone: string
+          description: "Primary phone number."
+        website: string
+          description: "Account website."
+        accountType: string
+          description: "Account type."
+        billingStreet: string
+          description: "Billing street."
+        billingCity: string
+          description: "Billing city."
+        billingState: string
+          description: "Billing state or province."
+        billingPostalCode: string
+          description: "Billing postal code."
+        billingCountry: string
+          description: "Billing country."
+      target: "apex://AccountManagementAction"
+    update_account:
+      description: "Updates an existing Salesforce Account record."
+      inputs:
+        operation: string
+          description: "Internal operation code used by the Apex action."
+        accountName: string
+          description: "Account name to create."
+        phone: string
+          description: "Primary phone number."
+        website: string
+          description: "Account website."
+        accountType: string
+          description: "Account type."
+        billingStreet: string
+          description: "Billing street."
+        billingCity: string
+          description: "Billing city."
+        billingState: string
+          description: "Billing state or province."
+        billingPostalCode: string
+          description: "Billing postal code."
+        billingCountry: string
+          description: "Billing country."
+        accountId: string
+          description: "Account Id or exact account name to update."
+      outputs:
+        success: boolean
+          description: "Whether the operation succeeded."
+        message: string
+          description: "Human-readable result message."
+        accountId: string
+          description: "Account record Id."
+        accountName: string
+          description: "Account name."
+        phone: string
+          description: "Primary phone number."
+        website: string
+          description: "Account website."
+        accountType: string
+          description: "Account type."
+        billingStreet: string
+          description: "Billing street."
+        billingCity: string
+          description: "Billing city."
+        billingState: string
+          description: "Billing state or province."
+        billingPostalCode: string
+          description: "Billing postal code."
+        billingCountry: string
+          description: "Billing country."
+      target: "apex://AccountManagementAction"
+    read_account:
+      description: "Reads a Salesforce Account record."
+      inputs:
+        operation: string
+          description: "Internal operation code used by the Apex action."
+        accountName: string
+          description: "Account name to create."
+        phone: string
+          description: "Primary phone number."
+        website: string
+          description: "Account website."
+        accountType: string
+          description: "Account type."
+        billingStreet: string
+          description: "Billing street."
+        billingCity: string
+          description: "Billing city."
+        billingState: string
+          description: "Billing state or province."
+        billingPostalCode: string
+          description: "Billing postal code."
+        billingCountry: string
+          description: "Billing country."
+        accountId: string
+          description: "Account Id or exact account name to read."
+      outputs:
+        success: boolean
+          description: "Whether the operation succeeded."
+        message: string
+          description: "Human-readable result message."
+        accountId: string
+          description: "Account record Id."
+        accountName: string
+          description: "Account name."
+        phone: string
+          description: "Primary phone number."
+        website: string
+          description: "Account website."
+        accountType: string
+          description: "Account type."
+        billingStreet: string
+          description: "Billing street."
+        billingCity: string
+          description: "Billing city."
+        billingState: string
+          description: "Billing state or province."
+        billingPostalCode: string
+          description: "Billing postal code."
+        billingCountry: string
+          description: "Billing country."
+      target: "apex://AccountManagementAction"
+  reasoning:
+    instructions: ->
+      | Help the user manage Salesforce Account records.
+      | Use create, update, or read actions when the user asks to work with accounts.
+      | Ask for the Account Id when the request is ambiguous or when an exact record match is needed.
+    actions:
+      create: @actions.create_account
+        with operation = "create"
+        with accountName = ...
+        with phone = ...
+        with website = ...
+        with accountType = ...
+        with billingStreet = ...
+        with billingCity = ...
+        with billingState = ...
+        with billingPostalCode = ...
+        with billingCountry = ...
+        with accountId = ...
+        set @variables.last_account_id = @outputs.accountId
+        set @variables.last_account_name = @outputs.accountName
+      update: @actions.update_account
+        with operation = "update"
+        with accountName = ...
+        with phone = ...
+        with website = ...
+        with accountType = ...
+        with billingStreet = ...
+        with billingCity = ...
+        with billingState = ...
+        with billingPostalCode = ...
+        with billingCountry = ...
+        with accountId = ...
+        set @variables.last_account_id = @outputs.accountId
+        set @variables.last_account_name = @outputs.accountName
+      read: @actions.read_account
+        with operation = "read"
+        with accountName = ...
+        with phone = ...
+        with website = ...
+        with accountType = ...
+        with billingStreet = ...
+        with billingCity = ...
+        with billingState = ...
+        with billingPostalCode = ...
+        with billingCountry = ...
+        with accountId = ...
+        set @variables.last_account_id = @outputs.accountId
+        set @variables.last_account_name = @outputs.accountName
+
+topic case_management:
+  label: "Case Management"
+  description: "Create, update, and read Salesforce Case records."
+  actions:
+    create_case:
+      description: "Creates a Salesforce Case record."
+      inputs:
+        operation: string
+          description: "Internal operation code used by the Apex action."
+        caseId: string
+          description: "Optional Case Id if the user already knows it."
+        caseNumber: string
+          description: "Optional Case Number if the user already knows it."
+        accountId: string
+          description: "Related Account Id."
+        contactId: string
+          description: "Related Contact Id."
+        subject: string
+          description: "Case subject."
+        caseDescription: string
+          description: "Case description."
+        priority: string
+          description: "Case priority such as Low, Medium, High, or Urgent."
+        status: string
+          description: "Case status."
+        origin: string
+          description: "Case origin."
+      outputs:
+        success: boolean
+          description: "Whether the operation succeeded."
+        message: string
+          description: "Human-readable result message."
+        caseId: string
+          description: "Case record Id."
+        caseNumber: string
+          description: "Case number."
+        accountId: string
+          description: "Related Account Id."
+        contactId: string
+          description: "Related Contact Id."
+        subject: string
+          description: "Case subject."
+        caseDescription: string
+          description: "Case description."
+        priority: string
+          description: "Case priority."
+        status: string
+          description: "Case status."
+        origin: string
+          description: "Case origin."
+      target: "apex://CaseManagementAction"
+    update_case:
+      description: "Updates an existing Salesforce Case record."
+      inputs:
+        operation: string
+          description: "Internal operation code used by the Apex action."
+        caseId: string
+          description: "Optional Case Id if the user already knows it."
+        caseNumber: string
+          description: "Optional Case Number if the user already knows it."
+        accountId: string
+          description: "Related Account Id."
+        contactId: string
+          description: "Related Contact Id."
+        subject: string
+          description: "Case subject."
+        caseDescription: string
+          description: "Case description."
+        priority: string
+          description: "Case priority such as Low, Medium, High, or Urgent."
+        status: string
+          description: "Case status."
+        origin: string
+          description: "Case origin."
+      outputs:
+        success: boolean
+          description: "Whether the operation succeeded."
+        message: string
+          description: "Human-readable result message."
+        caseId: string
+          description: "Case record Id."
+        caseNumber: string
+          description: "Case number."
+        accountId: string
+          description: "Related Account Id."
+        contactId: string
+          description: "Related Contact Id."
+        subject: string
+          description: "Case subject."
+        caseDescription: string
+          description: "Case description."
+        priority: string
+          description: "Case priority."
+        status: string
+          description: "Case status."
+        origin: string
+          description: "Case origin."
+      target: "apex://CaseManagementAction"
+    read_case:
+      description: "Reads a Salesforce Case record."
+      inputs:
+        operation: string
+          description: "Internal operation code used by the Apex action."
+        caseId: string
+          description: "Optional Case Id if the user already knows it."
+        caseNumber: string
+          description: "Optional Case Number if the user already knows it."
+        accountId: string
+          description: "Related Account Id."
+        contactId: string
+          description: "Related Contact Id."
+        subject: string
+          description: "Case subject."
+        caseDescription: string
+          description: "Case description."
+        priority: string
+          description: "Case priority such as Low, Medium, High, or Urgent."
+        status: string
+          description: "Case status."
+        origin: string
+          description: "Case origin."
+      outputs:
+        success: boolean
+          description: "Whether the operation succeeded."
+        message: string
+          description: "Human-readable result message."
+        caseId: string
+          description: "Case record Id."
+        caseNumber: string
+          description: "Case number."
+        accountId: string
+          description: "Related Account Id."
+        contactId: string
+          description: "Related Contact Id."
+        subject: string
+          description: "Case subject."
+        caseDescription: string
+          description: "Case description."
+        priority: string
+          description: "Case priority."
+        status: string
+          description: "Case status."
+        origin: string
+          description: "Case origin."
+      target: "apex://CaseManagementAction"
+  reasoning:
+    instructions: ->
+      | Help the user manage Salesforce Case records.
+      | Use create, update, or read actions when the user asks to work with cases.
+      | Ask for the Case Number or Case Id when the request is ambiguous or when an exact record match is needed.
+    actions:
+      create: @actions.create_case
+        with operation = "create"
+        with caseId = ...
+        with caseNumber = ...
+        with accountId = ...
+        with contactId = ...
+        with subject = ...
+        with caseDescription = ...
+        with priority = ...
+        with status = ...
+        with origin = ...
+        set @variables.last_case_id = @outputs.caseId
+        set @variables.last_case_number = @outputs.caseNumber
+      update: @actions.update_case
+        with operation = "update"
+        with caseId = ...
+        with caseNumber = ...
+        with accountId = ...
+        with contactId = ...
+        with subject = ...
+        with caseDescription = ...
+        with priority = ...
+        with status = ...
+        with origin = ...
+        set @variables.last_case_id = @outputs.caseId
+        set @variables.last_case_number = @outputs.caseNumber
+      read: @actions.read_case
+        with operation = "read"
+        with caseId = ...
+        with caseNumber = ...
+        with accountId = ...
+        with contactId = ...
+        with subject = ...
+        with caseDescription = ...
+        with priority = ...
+        with status = ...
+        with origin = ...
+        set @variables.last_case_id = @outputs.caseId
+        set @variables.last_case_number = @outputs.caseNumber

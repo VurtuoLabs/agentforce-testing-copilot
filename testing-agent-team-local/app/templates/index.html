@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Test Autopilot</title>
+    <style>
+        :root {
+            --bg: #0a0e17;
+            --surface: #131a2b;
+            --border: #1e2a42;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --green: #22c55e;
+            --red: #ef4444;
+            --amber: #f59e0b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+        .container { width: 100%; max-width: 800px; }
+        h1 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+        .subtitle { color: var(--muted); font-size: 0.8rem; margin-bottom: 2rem; }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .card-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.5rem;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+        .btn:hover { background: var(--accent-hover); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-run {
+            width: 100%;
+            padding: 0.9rem;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .field { margin-bottom: 1rem; }
+        .field label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 0.3rem;
+        }
+        .field input {
+            width: 100%;
+            padding: 0.5rem 0.7rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+        .field input:focus { outline: none; border-color: var(--accent); }
+        .status-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-completed { background: rgba(34,197,94,0.15); color: var(--green); }
+        .status-failed { background: rgba(239,68,68,0.15); color: var(--red); }
+        .status-running { background: rgba(59,130,246,0.15); color: var(--accent); }
+        .status-pending { background: rgba(100,116,139,0.15); color: var(--muted); }
+        .log-stream {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+            line-height: 1.6;
+        }
+        .log-entry { padding: 0.1rem 0; }
+        .log-agent { color: var(--accent); font-weight: 600; }
+        .log-step { color: var(--green); }
+        .log-warn { color: var(--amber); }
+        .log-error { color: var(--red); }
+        .mission-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+        .mission-row:last-child { border-bottom: none; }
+        .mission-link { color: var(--accent); text-decoration: none; cursor: pointer; }
+        .hidden { display: none; }
+        .iter-bar {
+            display: flex;
+            gap: 2px;
+            margin-top: 0.5rem;
+        }
+        .iter-block {
+            flex: 1;
+            height: 6px;
+            border-radius: 2px;
+            background: var(--border);
+        }
+        .iter-pass { background: var(--green); }
+        .iter-fail { background: var(--red); }
+        .iter-active { background: var(--accent); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Agent Test Autopilot</h1>
+        <p class="subtitle">One click. Fully autonomous test → fix → deploy loop.</p>
+
+        {% if not org %}
+        <div class="card">
+            <div class="card-title">Connect Salesforce</div>
+            <p style="font-size:0.85rem; margin-bottom:1rem; color:var(--muted);">
+                Link your org once via OAuth. Tokens are encrypted at rest.
+            </p>
+            <a href="/auth/salesforce" class="btn">Connect Org</a>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-title">Connected Org</div>
+            <div style="font-size:0.85rem;">
+                <span style="color:var(--green);">●</span>
+                {{ org.instance_url }}
+                <span style="color:var(--muted); margin-left:0.5rem;">{{ org.username or '' }}</span>
+            </div>
+        </div>
+
+        <div class="card" id="launch-card">
+            <div class="card-title">Launch Mission</div>
+            <div class="field">
+                <label>Agent API Name</label>
+                <input type="text" id="agentName" value="{{ agent_api_name }}" placeholder="e.g. my_agent">
+            </div>
+            <div class="field">
+                <label>Max Iterations</label>
+                <input type="number" id="maxIter" value="{{ max_iterations }}" min="1" max="20">
+            </div>
+            <div class="field" style="display:flex; align-items:center; gap:0.5rem;">
+                <input type="checkbox" id="dryRun" style="width:auto;">
+                <label for="dryRun" style="margin:0; cursor:pointer;">Dry run (skip deploy)</label>
+            </div>
+            <div class="field">
+                <label>Execution</label>
+                <select id="execMode" style="width:100%; padding:0.5rem 0.7rem; background:var(--bg); border:1px solid var(--border); border-radius:4px; color:var(--text); font-family:inherit; font-size:0.85rem;">
+                    <option value="agent_api">Agent API (Salesforce session)</option>
+                    <option value="visual">Visual — Playwright (public channel URL)</option>
+                </select>
+            </div>
+            <div class="field" id="visualFields">
+                <label>Visual channel URL (Experience / MIAW page)</label>
+                <input type="url" id="visualChannelUrl" value="{{ visual_channel_url or '' }}" placeholder="https://your-site.force.com/...">
+                <p id="visualHint" style="font-size:0.7rem; color:var(--muted); margin-top:0.35rem;">
+                    {% if visual_runner_ready %}
+                    Playwright runner detected (playwright_runner + Node).
+                    {% else %}
+                    Playwright not installed — run <code style="color:var(--text);">cd playwright_runner && npm ci</code> on the server.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="field">
+                <label>Visual batch timeout (seconds, optional)</label>
+                <input type="number" id="visualTimeout" value="" min="30" placeholder="Default: auto from case count">
+            </div>
+            <button class="btn btn-run" id="runBtn" onclick="launchMission()">
+                Run Mission
+            </button>
+        </div>
+
+        <div class="card hidden" id="live-card">
+            <div class="card-title">
+                Mission <span id="missionId"></span>
+                <span id="missionStatus" class="status-badge status-running" style="margin-left:0.5rem;"></span>
+            </div>
+            <div class="iter-bar" id="iterBar"></div>
+            <div class="log-stream" id="logStream"></div>
+            <div id="errorBanner" class="hidden" style="margin-top:0.75rem; padding:0.6rem; background:rgba(239,68,68,0.12); border:1px solid var(--red); border-radius:6px; font-size:0.8rem; color:var(--red);"></div>
+            <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+                <button class="btn" id="stopBtn" onclick="stopMission()" style="background:var(--red);">Stop</button>
+                <button class="btn" id="exportBtn" onclick="exportMission()" disabled>Export JSON</button>
+            </div>
+        </div>
+
+        {% if missions %}
+        <div class="card">
+            <div class="card-title">Recent Missions</div>
+            {% for m in missions %}
+            <div class="mission-row">
+                <span class="mission-link" onclick="watchMission('{{ m.id }}')">{{ m.agent_api_name }}</span>
+                <span>
+                    <span class="status-badge status-{{ 'running' if m.status not in ('completed','failed','stopped') else m.status }}">
+                        {{ m.status }}
+                    </span>
+                    <span style="color:var(--muted); font-size:0.7rem; margin-left:0.5rem;">
+                        {{ m.created_at.strftime('%b %d %H:%M') if m.created_at else '' }}
+                    </span>
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    <script>
+        const orgId = new URLSearchParams(window.location.search).get('org');
+        let activeMissionId = null;
+        let eventSource = null;
+
+        function syncExecModeUi() {
+            const modeEl = document.getElementById('execMode');
+            if (!modeEl) return;
+            const mode = modeEl.value;
+            const vf = document.getElementById('visualFields');
+            const vtWrap = document.getElementById('visualTimeout')?.parentElement;
+            const show = mode === 'visual';
+            if (vf) vf.style.display = show ? 'block' : 'none';
+            if (vtWrap) vtWrap.style.display = show ? 'block' : 'none';
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            syncExecModeUi();
+            const em = document.getElementById('execMode');
+            if (em) em.addEventListener('change', syncExecModeUi);
+        });
+
+        function launchMission() {
+            const agent = document.getElementById('agentName').value.trim();
+            const maxIter = document.getElementById('maxIter').value;
+            if (!agent) return alert('Enter an agent API name');
+
+            const execMode = document.getElementById('execMode').value;
+            const visualUrl = document.getElementById('visualChannelUrl').value.trim();
+            if (execMode === 'visual' && !visualUrl) {
+                return alert('Visual mode requires a channel URL (or set VISUAL_CHANNEL_URL on the server)');
+            }
+
+            const btn = document.getElementById('runBtn');
+            btn.disabled = true;
+            btn.textContent = 'Starting...';
+
+            const dryRun = document.getElementById('dryRun').checked;
+            let q = `org_id=${orgId}&agent_api_name=${encodeURIComponent(agent)}&max_iterations=${maxIter}&dry_run=${dryRun}&execution_mode=${encodeURIComponent(execMode)}`;
+            if (visualUrl) q += `&visual_channel_url=${encodeURIComponent(visualUrl)}`;
+            const vto = document.getElementById('visualTimeout').value.trim();
+            if (vto) q += `&visual_timeout_sec=${encodeURIComponent(vto)}`;
+
+            fetch(`/api/missions?${q}`, {
+                method: 'POST'
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.mission_id) {
+                    watchMission(data.mission_id);
+                } else {
+                    alert(JSON.stringify(data));
+                    btn.disabled = false;
+                    btn.textContent = 'Run Mission';
+                }
+            })
+            .catch(err => {
+                alert('Error: ' + err);
+                btn.disabled = false;
+                btn.textContent = 'Run Mission';
+            });
+        }
+
+        function watchMission(missionId) {
+            activeMissionId = missionId;
+            document.getElementById('launch-card').classList.add('hidden');
+            const liveCard = document.getElementById('live-card');
+            liveCard.classList.remove('hidden');
+            document.getElementById('missionId').textContent = missionId.slice(0, 8);
+            document.getElementById('logStream').innerHTML = '';
+            document.getElementById('exportBtn').disabled = true;
+            document.getElementById('errorBanner').classList.add('hidden');
+            document.getElementById('stopBtn').disabled = false;
+
+            if (eventSource) eventSource.close();
+            eventSource = new EventSource(`/api/missions/${missionId}/stream`);
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                if (data.done) {
+                    eventSource.close();
+                    const badge = document.getElementById('missionStatus');
+                    badge.textContent = data.status || 'done';
+                    badge.className = 'status-badge status-' + (data.status === 'completed' ? 'completed' : 'failed');
+                    document.getElementById('exportBtn').disabled = false;
+                    document.getElementById('stopBtn').disabled = true;
+                    document.getElementById('runBtn').disabled = false;
+                    document.getElementById('runBtn').textContent = 'Run Mission';
+                    document.getElementById('launch-card').classList.remove('hidden');
+                    refreshIterations(missionId);
+                    if (data.status === 'failed') {
+                        showError('Mission failed. Check logs for details.');
+                    }
+                    return;
+                }
+                appendLog(data);
+            };
+            eventSource.onerror = function() {
+                setTimeout(() => refreshStatus(missionId), 3000);
+            };
+            refreshStatus(missionId);
+        }
+
+        function appendLog(data) {
+            const stream = document.getElementById('logStream');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const levelClass = data.level === 'error' ? 'log-error' : data.level === 'warn' ? 'log-warn' : 'log-step';
+            entry.innerHTML = `<span class="log-agent">[${data.agent || '?'}]</span> <span class="${levelClass}">${escapeHtml(data.message)}</span>`;
+            stream.appendChild(entry);
+            stream.scrollTop = stream.scrollHeight;
+        }
+
+        function refreshStatus(missionId) {
+            fetch(`/api/missions/${missionId}`)
+                .then(r => r.json())
+                .then(data => {
+                    const badge = document.getElementById('missionStatus');
+                    badge.textContent = data.status;
+                    const done = ['completed', 'failed', 'stopped'].includes(data.status);
+                    badge.className = 'status-badge status-' + (done ? data.status : 'running');
+                    renderIterBar(data.iterations || [], data.max_iterations);
+                });
+        }
+
+        function refreshIterations(missionId) {
+            fetch(`/api/missions/${missionId}`)
+                .then(r => r.json())
+                .then(data => renderIterBar(data.iterations || [], data.max_iterations));
+        }
+
+        function renderIterBar(iterations, maxIter) {
+            const bar = document.getElementById('iterBar');
+            bar.innerHTML = '';
+            for (let i = 0; i < (maxIter || 5); i++) {
+                const block = document.createElement('div');
+                block.className = 'iter-block';
+                const it = iterations.find(x => x.number === i);
+                if (it) {
+                    if (it.phase === 'completed' || it.phase === 'deployed') {
+                        block.classList.add(it.failed === 0 ? 'iter-pass' : 'iter-fail');
+                    } else {
+                        block.classList.add('iter-active');
+                    }
+                    block.title = `Iter ${i}: ${it.pass_rate?.toFixed(1) || '?'}% pass`;
+                }
+                bar.appendChild(block);
+            }
+        }
+
+        function stopMission() {
+            if (!activeMissionId) return;
+            document.getElementById('stopBtn').disabled = true;
+            fetch(`/api/missions/${activeMissionId}/stop`, { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    appendLog({ agent: 'user', message: 'Stop signal sent', level: 'warn' });
+                });
+        }
+
+        function showError(msg) {
+            const banner = document.getElementById('errorBanner');
+            banner.textContent = msg;
+            banner.classList.remove('hidden');
+        }
+
+        function exportMission() {
+            if (activeMissionId) {
+                window.open(`/api/missions/${activeMissionId}/export`, '_blank');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

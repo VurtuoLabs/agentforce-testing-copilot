@@ -1,0 +1,224 @@
+<template>
+    <div class="categorization">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Field Categorization</h1>
+                <p class="page-subtitle">Data Sensitivity Level &amp; Compliance (PII, HIPAA, GDPR, PCI, COPPA, CCPA) for fields in agent actions</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={isRefreshing} title="Refresh field categorization"></lightning-button>
+                <lightning-button label="Get AI Suggestions" icon-name="utility:sparkle"
+                    onclick={handleGetSuggestions} variant="neutral"
+                    disabled={isLoading} title="Use LLM to suggest categorization for each field. Run analysis first."></lightning-button>
+                <lightning-button label="Run Analysis" icon-name="utility:shield"
+                    onclick={handleRunAnalysis} variant="brand"
+                    disabled={isLoading}></lightning-button>
+            </div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Analyzing" size="medium"></lightning-spinner>
+                <p class="loading-text">Analyzing field categorization for agent actions...</p>
+            </div>
+        </template>
+
+        <template if:true={isSuggesting}>
+            <div class="spinner-container spinner-overlay">
+                <lightning-spinner alternative-text="Getting AI suggestions" size="medium"></lightning-spinner>
+                <p class="loading-text">Getting LLM suggestions for field categorization...</p>
+            </div>
+        </template>
+
+        <template if:true={error}>
+            <div class="error-container">
+                <p>{error}</p>
+            </div>
+        </template>
+
+        <template if:true={hasResult}>
+            <!-- Summary cards -->
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <span class="summary-value">{summary.totalFields}</span>
+                    <span class="summary-label">Total Fields</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-value">{summary.fieldsWithSensitivity}</span>
+                    <span class="summary-label">With Sensitivity</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-value">{summary.fieldsWithCompliance}</span>
+                    <span class="summary-label">With Compliance</span>
+                </div>
+                <div class="summary-card highlight-pii">
+                    <span class="summary-value">{summary.piiCount}</span>
+                    <span class="summary-label">PII</span>
+                </div>
+                <div class="summary-card highlight-hipaa">
+                    <span class="summary-value">{summary.hipaaCount}</span>
+                    <span class="summary-label">HIPAA</span>
+                </div>
+                <div class="summary-card highlight-gdpr">
+                    <span class="summary-value">{summary.gdprCount}</span>
+                    <span class="summary-label">GDPR</span>
+                </div>
+            </div>
+
+            <!-- AI Suggestions Model + Filter -->
+            <div class="filter-row filter-row-flex">
+                <lightning-combobox label="Model for AI Suggestions" value={selectedModel}
+                    options={modelOptions} onchange={handleModelChange}
+                    class="model-combobox"
+                    field-level-help="LLM model used when you click Get AI Suggestions"></lightning-combobox>
+                <lightning-input type="checkbox" label="Show only fields with Sensitivity or Compliance"
+                    checked={filterSensitiveOnly} onchange={handleFilterToggle}
+                    data-filter="sensitive" class="filter-checkbox"></lightning-input>
+            </div>
+
+            <!-- Section tabs -->
+            <div class="card">
+                <div class="section-tabs">
+                    <template for:each={sectionTabs} for:item="tab">
+                        <button key={tab.id} class={tab.tabClass}
+                                data-section={tab.id} onclick={handleSectionClick}>
+                            {tab.label}
+                        </button>
+                    </template>
+                </div>
+
+                <!-- Fields Section -->
+                <template if:true={isFieldsSection}>
+                    <template if:true={hasFieldRows}>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Object</th>
+                                        <th>Field</th>
+                                        <th>Data Sensitivity Level</th>
+                                        <th>Compliance Categorization</th>
+                                        <template if:true={hasSuggestions}>
+                                            <th>AI Suggested Sensitivity</th>
+                                            <th>AI Suggested Compliance</th>
+                                            <th>Reasoning</th>
+                                        </template>
+                                        <th>Source Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={fieldRows} for:item="row">
+                                        <tr key={row.key}>
+                                            <td class="obj-name">{row.objectName}</td>
+                                            <td>
+                                                <span class="field-name">{row.fieldName}</span>
+                                                <template if:true={row.fieldLabel}>
+                                                    <span class="field-label">{row.fieldLabel}</span>
+                                                </template>
+                                            </td>
+                                            <td>
+                                                <span class={row.sensitivityClass}>{row.dataSensitivityLevel}</span>
+                                            </td>
+                                            <td>
+                                                <template if:true={row.complianceTags.length}>
+                                                    <template for:each={row.complianceTags} for:item="tag">
+                                                        <span key={tag.label} class={tag.class}>{tag.label}</span>
+                                                    </template>
+                                                </template>
+                                                <template if:false={row.complianceTags.length}>
+                                                    <span class="compliance-none">--None--</span>
+                                                </template>
+                                            </td>
+                                            <template if:true={hasSuggestions}>
+                                                <td>
+                                                    <template if:true={row.suggestion}>
+                                                        <span class={row.suggestedSensitivityClass}>{row.suggestion.suggestedSensitivity}</span>
+                                                    </template>
+                                                    <template if:false={row.suggestion}>
+                                                        <span class="compliance-none">—</span>
+                                                    </template>
+                                                </td>
+                                                <td>
+                                                    <template if:true={row.suggestedComplianceTags.length}>
+                                                        <template for:each={row.suggestedComplianceTags} for:item="tag">
+                                                            <span key={tag.label} class={tag.class}>{tag.label}</span>
+                                                        </template>
+                                                    </template>
+                                                    <template if:false={row.suggestedComplianceTags.length}>
+                                                        <span class="compliance-none">—</span>
+                                                    </template>
+                                                </td>
+                                                <td class="reasoning-cell">{row.reasoningText}</td>
+                                            </template>
+                                            <td class="source-action">{row.sourceAction}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <template if:false={hasFieldRows}>
+                        <div class="empty-section">
+                            <p>No fields found for objects involved in agent actions.</p>
+                        </div>
+                    </template>
+                </template>
+
+                <!-- Action Sources Section -->
+                <template if:true={isSourcesSection}>
+                    <template if:true={hasActionSources}>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Action</th>
+                                        <th>Object</th>
+                                        <th>Operation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={actionSources} for:item="src">
+                                        <tr key={src.key}>
+                                            <td>{src.actionName}</td>
+                                            <td class="obj-name">{src.objectName}</td>
+                                            <td>{src.operation}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <template if:false={hasActionSources}>
+                        <div class="empty-section">
+                            <p>No action sources (flows) found. Ensure the agent has actions that invoke Flows.</p>
+                        </div>
+                    </template>
+                </template>
+
+                <!-- Summary Section -->
+                <template if:true={isSummarySection}>
+                    <div class="summary-detail">
+                        <p><strong>Data Sensitivity Level</strong> indicates how sensitive the field data is (e.g., Restricted, Internal, --None--).</p>
+                        <p><strong>Compliance Categorization</strong> includes: PII, HIPAA, GDPR, PCI, COPPA, CCPA.</p>
+                        <p class="hint">Fields are from objects touched by the agent's flow-based actions (recordCreates, recordUpdates, recordLookups, recordDeletes).</p>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <!-- Initial state -->
+        <template if:false={hasResult}>
+            <template if:false={isLoading}>
+                <div class="card empty-state-card">
+                    <div class="empty-state-content">
+                        <lightning-icon icon-name="utility:shield" size="large"></lightning-icon>
+                        <h2>Field Categorization Analysis</h2>
+                        <p>Analyze Data Sensitivity Level and Compliance Categorization (PII, HIPAA, GDPR, PCI, COPPA, CCPA) for fields involved in the agent's actions.</p>
+                        <p class="empty-hint">Click "Run Analysis" to scan objects from flow-based actions and their field metadata. Results are saved and linked to the agent—they load automatically on future visits.</p>
+                    </div>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

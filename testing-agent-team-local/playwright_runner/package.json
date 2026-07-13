@@ -1,0 +1,16 @@
+{
+  "name": "agent-team-playwright-runner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "In-process Playwright runner (same flow as repo visual-test-service)",
+  "main": "run-cli.js",
+  "scripts": {
+    "postinstall": "npx playwright install chromium"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

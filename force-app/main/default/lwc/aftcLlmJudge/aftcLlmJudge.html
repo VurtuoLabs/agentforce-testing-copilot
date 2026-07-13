@@ -1,0 +1,105 @@
+<template>
+    <div class="llm-judge">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">LLM as Judge</h1>
+                <p class="page-subtitle">Select a test suite. Each analyzer LLM evaluates every test case, then the Judge LLM reviews all outputs and selects the best verdict per test case.</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={isRefreshing} title="Refresh runs and test results"></lightning-button>
+            </div>
+        </div>
+
+        <div class="config-card card">
+            <div class="card-header">
+                <span class="card-title">Configuration</span>
+            </div>
+            <div class="config-grid">
+                <div class="config-item">
+                    <lightning-combobox label="Test Suite" value={selectedSuiteId}
+                        options={suiteOptions} onchange={handleSuiteChange}
+                        placeholder="Select a test suite"></lightning-combobox>
+                </div>
+                <div class="config-item">
+                    <lightning-dual-listbox name="analyzer"
+                        label="Analyzer LLMs (select 1 or more)"
+                        source-label="Available"
+                        selected-label="Selected"
+                        options={analyzerOptions}
+                        value={selectedAnalyzerModels}
+                        onchange={handleAnalyzerChange}></lightning-dual-listbox>
+                </div>
+                <div class="config-item">
+                    <lightning-combobox label="Judge LLM"
+                        value={selectedJudgeModel}
+                        options={judgeModelOptions}
+                        onchange={handleJudgeChange}></lightning-combobox>
+                </div>
+            </div>
+            <div class="config-actions">
+                <lightning-button variant="brand" label="Run LLM Judge Analysis"
+                    icon-name="utility:apex" onclick={handleRunAnalysis}
+                    disabled={runButtonDisabled}></lightning-button>
+                <template if:true={isRunning}>
+                    <lightning-spinner alternative-text="Running..." size="small"></lightning-spinner>
+                </template>
+                <template if:true={showCostEstimate}>
+                    <span class="cost-estimate">
+                        <lightning-icon icon-name="utility:info_alt" size="xx-small"></lightning-icon>
+                        {costEstimateText}
+                    </span>
+                </template>
+            </div>
+        </div>
+
+        <template if:false={hasSuites}>
+            <div class="empty-state">No test suites found. Create a test suite from the Test Suites tab first.</div>
+        </template>
+
+        <template if:true={hasSuites}>
+            <template if:true={hasRuns}>
+                <div class="config-item run-selector">
+                    <lightning-combobox label="View Run" value={selectedRunId}
+                        options={runOptions} onchange={handleRunChange}
+                        placeholder="Select a run to view results"></lightning-combobox>
+                </div>
+            </template>
+
+            <template if:true={selectedRunId}>
+                <div class="stats-row">
+                    <c-aftc-stat-card value={passedCount} label="Passed"
+                        icon-name="utility:success" variant="green"></c-aftc-stat-card>
+                    <c-aftc-stat-card value={failedCount} label="Failed"
+                        icon-name="utility:error" variant="purple"></c-aftc-stat-card>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Test Results (Judge-selected verdict per test case)</span>
+                    </div>
+                    <template if:true={hasTestResults}>
+                        <lightning-datatable key-field="id" data={testResultsList} columns={testResultColumns}
+                            hide-checkbox-column></lightning-datatable>
+                    </template>
+                    <template if:false={hasTestResults}>
+                        <div class="empty-state">
+                            <template if:true={isRunning}>
+                                Running... Results will appear when complete.
+                            </template>
+                            <template if:false={isRunning}>
+                                No results yet. Run the analysis to see Judge-selected verdicts per test case.
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:false={selectedRunId}>
+                <div class="empty-state">
+                    Select a test suite, choose analyzer models and judge, then click "Run LLM Judge Analysis" to execute. Results will appear when the run completes.
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

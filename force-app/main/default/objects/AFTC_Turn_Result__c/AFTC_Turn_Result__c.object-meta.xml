@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>AFTC Turn Result</label>
+    <pluralLabel>AFTC Turn Results</pluralLabel>
+    <nameField>
+        <label>Turn Result Number</label>
+        <displayFormat>TUR-{00000}</displayFormat>
+        <type>AutoNumber</type>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ControlledByParent</sharingModel>
+    <description>Per-turn result within a multi-turn test execution. Stores the agent response, pass/fail status, and metrics for each individual conversation turn.</description>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>AFTC_Turn_Result_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>AFTC_Turn_Result_Record_Page</content>
+        <formFactor>Small</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+</CustomObject>

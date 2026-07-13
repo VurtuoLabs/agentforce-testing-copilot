@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ModelApiName__c</fullName>
+    <label>Model API Name</label>
+    <type>Text</type>
+    <length>255</length>
+    <required>true</required>
+    <description>Salesforce AI model API name (e.g. sfdc_ai__DefaultGPT4Omni)</description>
+</CustomField>

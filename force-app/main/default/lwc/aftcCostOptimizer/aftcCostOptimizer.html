@@ -1,0 +1,69 @@
+<template>
+    <div class="cost">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Cost Optimizer</h1>
+                <p class="page-subtitle">Smart regression testing — save costs while maintaining coverage</p>
+            </div>
+        </div>
+
+        <template if:true={hasRuns}>
+            <div class="run-select">
+                <lightning-combobox label="Select Test Run" value={selectedRunId}
+                    options={runOptions} onchange={handleRunChange}></lightning-combobox>
+            </div>
+        </template>
+
+        <div class="stats-row">
+            <c-aftc-stat-card value={costSaved} label="Cost Saved per Run" icon-name="utility:moneybag" variant="green" trend={percentageSaved} trend-direction="up"></c-aftc-stat-card>
+            <c-aftc-stat-card value={tokensSaved} label="Tokens Saved" icon-name="utility:database" variant="cyan"></c-aftc-stat-card>
+            <c-aftc-stat-card value={percentageSaved} label="Reduction" icon-name="utility:trending" variant="purple" trend-direction="up"></c-aftc-stat-card>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <div class="two-col">
+                <div class="card full-run">
+                    <div class="card-header">
+                        <span class="card-title danger">Full Run (Traditional)</span>
+                    </div>
+                    <div class="cost-center">
+                        <span class="cost-big danger">{fullRunCost}</span>
+                        <p class="cost-detail">{fullRunDetail}</p>
+                    </div>
+                </div>
+                <div class="card smart-run">
+                    <div class="card-header">
+                        <span class="card-title success">Smart Run (Optimized)</span>
+                    </div>
+                    <div class="cost-center">
+                        <span class="cost-big success">{smartRunCost}</span>
+                        <p class="cost-detail">Estimated with smart regression</p>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Smart Regression Strategies</span>
+            </div>
+            <div class="strat-grid">
+                <template for:each={strategies} for:item="s">
+                    <div key={s.name} class="strat-item">
+                        <div class="strat-top">
+                            <strong>{s.name}</strong>
+                            <span class="strat-reduction">{s.reduction}</span>
+                        </div>
+                        <p class="strat-desc">{s.desc}</p>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+</template>

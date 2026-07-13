@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BeforeSnapshot__c</fullName>
+    <label>Before Snapshot</label>
+    <type>Lookup</type>
+    <referenceTo>AFTC_Script_Snapshot__c</referenceTo>
+    <relationshipName>Before_Changes</relationshipName>
+    <relationshipLabel>Before Changes</relationshipLabel>
+    <required>false</required>
+</CustomField>

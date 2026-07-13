@@ -1,0 +1,41 @@
+.progress-ring {
+    position: relative;
+    width: 100px;
+    height: 100px;
+}
+
+.progress-ring svg {
+    transform: rotate(-90deg);
+    width: 100%;
+    height: 100%;
+}
+
+.ring-bg {
+    stroke: #e5e5e5;
+}
+
+.ring-fill {
+    stroke: #6366f1;
+    transition: stroke-dashoffset 1s ease;
+}
+
+.ring-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.ring-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #080707;
+}
+
+.ring-label {
+    font-size: 0.625rem;
+    color: #706e6b;
+    font-weight: 500;
+}

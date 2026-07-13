@@ -1,0 +1,302 @@
+<template>
+    <div class="analyzer">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Permission Analysis</h1>
+                <p class="page-subtitle">Identify excess permissions on the agent's running user</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={isRefreshing} title="Re-run permission analysis"></lightning-button>
+                <lightning-button label="Set Agent User" icon-name="utility:user"
+                    onclick={handleToggleUserSearch} variant="neutral"></lightning-button>
+                <lightning-button label="Run Analysis" icon-name="utility:shield"
+                    onclick={handleRunAnalysis} variant="brand"
+                    disabled={isLoading}></lightning-button>
+            </div>
+        </div>
+
+        <!-- User Search Panel -->
+        <template if:true={showUserSearch}>
+            <div class="card user-search-card">
+                <div class="card-header">
+                    <span class="card-title">Select Agent User</span>
+                    <lightning-button-icon icon-name="utility:close"
+                        onclick={handleToggleUserSearch} alternative-text="Close"></lightning-button-icon>
+                </div>
+                <div class="search-input-row">
+                    <lightning-input type="search" placeholder="Search by name or username..."
+                        value={userSearchTerm} onchange={handleUserSearchInput}
+                        variant="label-hidden" class="search-input"></lightning-input>
+                </div>
+                <template if:true={isSearching}>
+                    <div class="search-spinner">
+                        <lightning-spinner alternative-text="Searching" size="small"></lightning-spinner>
+                    </div>
+                </template>
+                <template if:true={hasSearchResults}>
+                    <div class="search-results">
+                        <template for:each={userSearchResults} for:item="user">
+                            <div key={user.userId} class="search-result-item"
+                                 data-username={user.username} onclick={handleSelectUser}>
+                                <lightning-icon icon-name="utility:user" size="x-small"></lightning-icon>
+                                <div class="result-info">
+                                    <strong>{user.name}</strong>
+                                    <span class="result-username">{user.username}</span>
+                                    <span class="result-profile">{user.profileName}</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Analyzing permissions" size="medium"></lightning-spinner>
+                <p class="loading-text">Analyzing agent permissions...</p>
+            </div>
+        </template>
+
+        <template if:true={error}>
+            <div class="error-container">
+                <p>{error}</p>
+            </div>
+        </template>
+
+        <template if:true={hasResult}>
+            <!-- Agent User Info + Summary -->
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Agent User</span>
+                        <template if:true={hasUser}>
+                            <span class="tag tag-green">Resolved</span>
+                        </template>
+                        <template if:false={hasUser}>
+                            <span class="tag tag-red">Not Set</span>
+                        </template>
+                    </div>
+                    <template if:true={hasUser}>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Username:</span>
+                                <strong>{agentUser.username}</strong>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Profile:</span>
+                                <strong>{agentUser.profileName}</strong>
+                            </div>
+                        </div>
+                        <template if:true={hasPermissionSources}>
+                            <div class="sources-section">
+                                <span class="info-label">Permission Sources:</span>
+                                <div class="source-chips">
+                                    <template for:each={permissionSources} for:item="src">
+                                        <span key={src.key} class={src.typeClass}>
+                                            {src.sourceLabel}
+                                        </span>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </template>
+                    <template if:false={hasUser}>
+                        <div class="empty-user">
+                            <lightning-icon icon-name="utility:warning" size="small"></lightning-icon>
+                            <p>No agent user configured. Click "Set Agent User" to select one.</p>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Analysis Summary</span>
+                        <template if:true={hasUser}>
+                            <span class={riskClass}>{summary.riskLevel} Risk</span>
+                        </template>
+                    </div>
+                    <template if:true={hasUser}>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <span class="summary-value">{summary.totalObjectPermissions}</span>
+                                <span class="summary-label">Objects with Perms</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-value">{summary.requiredObjectCount}</span>
+                                <span class="summary-label">Required Objects</span>
+                            </div>
+                            <div class="summary-item summary-critical">
+                                <span class="summary-value">{summary.criticalCount}</span>
+                                <span class="summary-label">Critical</span>
+                            </div>
+                            <div class="summary-item summary-warning">
+                                <span class="summary-value">{summary.warningCount}</span>
+                                <span class="summary-label">Warnings</span>
+                            </div>
+                        </div>
+                    </template>
+                    <template if:false={hasUser}>
+                        <div class="empty-user">
+                            <p>Set the agent user to see analysis results.</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Section Tabs -->
+            <template if:true={hasUser}>
+                <div class="card">
+                    <div class="section-tabs">
+                        <template for:each={sectionTabs} for:item="tab">
+                            <button key={tab.id} class={tab.tabClass}
+                                    data-section={tab.id} onclick={handleSectionClick}>
+                                {tab.label}
+                            </button>
+                        </template>
+                    </div>
+
+                    <!-- Findings Section -->
+                    <template if:true={isFindingsSection}>
+                        <template if:true={hasFindings}>
+                            <div class="findings-list">
+                                <template for:each={findings} for:item="finding">
+                                    <div key={finding.key} class="finding-row">
+                                        <div class="finding-header">
+                                            <span class={finding.severityClass}>{finding.severity}</span>
+                                            <span class="finding-type">{finding.typeLabel}</span>
+                                            <span class="finding-object">{finding.objectName}</span>
+                                        </div>
+                                        <p class="finding-desc">{finding.description}</p>
+                                        <div class="finding-footer">
+                                            <span class="finding-source">Source: {finding.sourceName}</span>
+                                            <span class="finding-recommendation">{finding.recommendation}</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:false={hasFindings}>
+                            <div class="empty-section">
+                                <lightning-icon icon-name="utility:check" size="small"
+                                    class="success-icon"></lightning-icon>
+                                <p>No permission issues found. The agent's permissions look appropriate.</p>
+                            </div>
+                        </template>
+                    </template>
+
+                    <!-- Actual Permissions Section -->
+                    <template if:true={isActualSection}>
+                        <template if:true={hasActualPermissions}>
+                            <div class="perm-table-wrap">
+                                <table class="perm-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Object</th>
+                                            <th class="perm-col">Create</th>
+                                            <th class="perm-col">Read</th>
+                                            <th class="perm-col">Edit</th>
+                                            <th class="perm-col">Delete</th>
+                                            <th class="perm-col">View All</th>
+                                            <th class="perm-col">Modify All</th>
+                                            <th>Source</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={actualPermissions} for:item="perm">
+                                            <tr key={perm.key}>
+                                                <td class="obj-name">{perm.objectName}</td>
+                                                <td class="perm-col">
+                                                    <lightning-icon icon-name={perm.createIcon}
+                                                        size="xx-small" class={perm.createClass}></lightning-icon>
+                                                </td>
+                                                <td class="perm-col">
+                                                    <lightning-icon icon-name={perm.readIcon}
+                                                        size="xx-small" class={perm.readClass}></lightning-icon>
+                                                </td>
+                                                <td class="perm-col">
+                                                    <lightning-icon icon-name={perm.editIcon}
+                                                        size="xx-small" class={perm.editClass}></lightning-icon>
+                                                </td>
+                                                <td class="perm-col">
+                                                    <lightning-icon icon-name={perm.deleteIcon}
+                                                        size="xx-small" class={perm.deleteClass}></lightning-icon>
+                                                </td>
+                                                <td class="perm-col">
+                                                    <lightning-icon icon-name={perm.viewAllIcon}
+                                                        size="xx-small" class={perm.viewAllClass}></lightning-icon>
+                                                </td>
+                                                <td class="perm-col">
+                                                    <lightning-icon icon-name={perm.modifyAllIcon}
+                                                        size="xx-small" class={perm.modifyAllClass}></lightning-icon>
+                                                </td>
+                                                <td class="source-name">{perm.sourceName}</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template if:false={hasActualPermissions}>
+                            <div class="empty-section">
+                                <p>No object permissions found for this user.</p>
+                            </div>
+                        </template>
+                    </template>
+
+                    <!-- Required Permissions Section -->
+                    <template if:true={isRequiredSection}>
+                        <template if:true={hasRequiredPermissions}>
+                            <div class="perm-table-wrap">
+                                <table class="perm-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Object</th>
+                                            <th>Operation</th>
+                                            <th>Source Action</th>
+                                            <th>Source Type</th>
+                                            <th>Confidence</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={requiredPermissions} for:item="req">
+                                            <tr key={req.key}>
+                                                <td class="obj-name">{req.objectName}</td>
+                                                <td>{req.operation}</td>
+                                                <td>{req.sourceAction}</td>
+                                                <td>{req.sourceType}</td>
+                                                <td>
+                                                    <span class={req.confidenceClass}>{req.confidence}</span>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template if:false={hasRequiredPermissions}>
+                            <div class="empty-section">
+                                <p>No required permissions could be determined from the agent's actions.</p>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+            </template>
+        </template>
+
+        <!-- Initial state -->
+        <template if:false={hasResult}>
+            <template if:false={isLoading}>
+                <div class="card empty-state-card">
+                    <div class="empty-state-content">
+                        <lightning-icon icon-name="utility:shield" size="large"></lightning-icon>
+                        <h2>Permission Analysis</h2>
+                        <p>Analyze the agent's running user permissions against what's actually needed by the agent's actions.</p>
+                        <p class="empty-hint">Click "Run Analysis" to identify excess permissions, elevated privileges, and unused object access.</p>
+                    </div>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

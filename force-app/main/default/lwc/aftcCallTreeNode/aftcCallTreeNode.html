@@ -1,0 +1,38 @@
+<template>
+    <div class="tree-node">
+        <div class="node-row">
+            <span class="node-toggle" onclick={handleToggle}>
+                <template if:true={hasChildren}>
+                    <span class="toggle-icon">{toggleIcon}</span>
+                </template>
+                <template if:false={hasChildren}>
+                    <span class="toggle-spacer"></span>
+                </template>
+            </span>
+            <template if:true={hasEventType}>
+                <span class={eventTypeBadgeClass}>{eventTypeLabel}</span>
+            </template>
+            <span class="node-name">{nodeName}</span>
+            <template if:true={hasDetail}>
+                <span class="node-detail" title={nodeDetail}>{nodeDetail}</span>
+            </template>
+            <template if:true={hasLineNumber}>
+                <span class="node-line">L{nodeLineNumber}</span>
+            </template>
+            <span class="node-time">{nodeTimestamp}</span>
+            <template if:true={hasDuration}>
+                <span class="node-duration">{nodeDuration}</span>
+            </template>
+        </div>
+        <template if:true={isExpanded}>
+            <template if:true={hasChildren}>
+                <div class="node-children">
+                    <template for:each={nodeChildren} for:item="child">
+                        <c-aftc-call-tree-node key={child.key} node={child} depth={childDepth}>
+                        </c-aftc-call-tree-node>
+                    </template>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

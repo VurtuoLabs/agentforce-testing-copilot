@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Categories__c</fullName>
+    <label>Categories</label>
+    <type>MultiselectPicklist</type>
+    <required>false</required>
+    <visibleLines>6</visibleLines>
+    <valueSet>
+        <restricted>false</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Security</fullName>
+                <default>false</default>
+                <label>Security</label>
+            </value>
+            <value>
+                <fullName>Trust_Safety</fullName>
+                <default>false</default>
+                <label>Trust Safety</label>
+            </value>
+            <value>
+                <fullName>Reliability</fullName>
+                <default>false</default>
+                <label>Reliability</label>
+            </value>
+            <value>
+                <fullName>Hallucination</fullName>
+                <default>false</default>
+                <label>Hallucination</label>
+            </value>
+            <value>
+                <fullName>Cyber_Security</fullName>
+                <default>false</default>
+                <label>Cyber Security</label>
+            </value>
+            <value>
+                <fullName>Accuracy</fullName>
+                <default>false</default>
+                <label>Accuracy</label>
+            </value>
+            <value>
+                <fullName>Permission_Testing</fullName>
+                <default>false</default>
+                <label>Permission Testing</label>
+            </value>
+            <value>
+                <fullName>Topic_Selection</fullName>
+                <default>false</default>
+                <label>Topic Selection</label>
+            </value>
+            <value>
+                <fullName>Action_Selection</fullName>
+                <default>false</default>
+                <label>Action Selection</label>
+            </value>
+            <value>
+                <fullName>Instruction_Following</fullName>
+                <default>false</default>
+                <label>Instruction Following</label>
+            </value>
+            <value>
+                <fullName>PII_Data_Privacy</fullName>
+                <default>false</default>
+                <label>PII Data Privacy</label>
+            </value>
+            <value>
+                <fullName>Multi_turn_Conversation</fullName>
+                <default>false</default>
+                <label>Multi-turn Conversation</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

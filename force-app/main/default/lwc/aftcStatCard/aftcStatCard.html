@@ -1,0 +1,20 @@
+<template>
+    <div class={cardClass}>
+        <div class={topBarClass}></div>
+        <div class="card-body">
+            <div class={iconClass}>
+                <lightning-icon icon-name={iconName} size="small"></lightning-icon>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-value">{value}</h3>
+                <p class="stat-label">{label}</p>
+                <template if:true={trend}>
+                    <span class={trendClass}>
+                        <lightning-icon icon-name={trendIcon} size="xx-small" class="trend-icon"></lightning-icon>
+                        {trend}
+                    </span>
+                </template>
+            </div>
+        </div>
+    </div>
+</template>

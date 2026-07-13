@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TestSuite__c</fullName>
+    <label>Test Suite</label>
+    <type>MasterDetail</type>
+    <referenceTo>AFTC_Test_Suite__c</referenceTo>
+    <relationshipLabel>Test Cases</relationshipLabel>
+    <relationshipName>Test_Cases</relationshipName>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+    <relationshipOrder>0</relationshipOrder>
+</CustomField>

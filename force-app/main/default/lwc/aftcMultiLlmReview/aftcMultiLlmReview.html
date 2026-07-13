@@ -1,0 +1,86 @@
+<template>
+    <div class="multi-llm">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Multi-LLM Review</h1>
+                <p class="page-subtitle">Cross-validate test results using multiple LLM evaluators</p>
+            </div>
+            <lightning-button variant="brand" label="Run Evaluation" icon-name="utility:play"
+                onclick={handleRunEval} disabled={isLoading}></lightning-button>
+        </div>
+
+        <template if:true={hasRuns}>
+            <div class="run-select">
+                <lightning-combobox label="Select Test Run" value={selectedRunId}
+                    options={runOptions} onchange={handleRunChange}></lightning-combobox>
+            </div>
+            <template if:true={hasResults}>
+                <div class="run-select">
+                    <lightning-combobox label="Select Test Result" value={selectedResultId}
+                        options={resultOptions} onchange={handleResultChange}
+                        placeholder="Choose a result to evaluate"></lightning-combobox>
+                </div>
+            </template>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Running evaluation" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={hasEvaluators}>
+            <div class="llm-grid">
+                <template for:each={evaluators} for:item="llm">
+                    <div key={llm.name} class="llm-card">
+                        <div class="llm-header" style={llm.headerStyle}>
+                            <div class="llm-avatar" style={llm.avatarStyle}>{llm.avatar}</div>
+                            <div>
+                                <strong>{llm.name}</strong>
+                                <p class="llm-role">Evaluator</p>
+                            </div>
+                            <span class={llm.confClass}>{llm.confidence}%</span>
+                        </div>
+                        <div class="llm-body">
+                            <div class="score-row">
+                                <template for:each={llm.scoreEntries} for:item="s">
+                                    <div key={s.label} class="score-item">
+                                        <span class={s.colorClass}>{s.value}</span>
+                                        <span class="score-label">{s.label}</span>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="llm-verdict"><strong>Verdict:</strong> {llm.verdict}</div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Consensus</span>
+                </div>
+                <div class="consensus-grid">
+                    <div class="cons-item">
+                        <span class="cons-num">{consensusLabel}</span>
+                        <span class="cons-label">LLMs agree: PASS</span>
+                    </div>
+                    <div class="cons-item">
+                        <span class="cons-num purple">{avgConfidence}%</span>
+                        <span class="cons-label">Average Confidence</span>
+                    </div>
+                    <div class="cons-item">
+                        <span class="cons-num orange">{disagreements}</span>
+                        <span class="cons-label">Disagreements</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template if:false={hasEvaluators}>
+            <template if:false={isLoading}>
+                <div class="empty-state">Select a test result and click "Run Evaluation" to start multi-LLM review</div>
+            </template>
+        </template>
+    </div>
+</template>

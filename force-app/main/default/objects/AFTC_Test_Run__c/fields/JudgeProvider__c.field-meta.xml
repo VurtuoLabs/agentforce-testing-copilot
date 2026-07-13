@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>JudgeProvider__c</fullName>
+    <label>Judge Model</label>
+    <description>Salesforce Models API model name for test evaluation (e.g. sfdc_ai__DefaultGPT4Omni). Leave blank for GPT-4o mini.</description>
+    <type>Text</type>
+    <length>80</length>
+    <required>false</required>
+    <externalId>false</externalId>
+</CustomField>

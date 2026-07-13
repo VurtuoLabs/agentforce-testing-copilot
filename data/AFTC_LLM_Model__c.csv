@@ -1,0 +1,13 @@
+Name,ModelApiName__c,Label__c,IsActive__c,SortOrder__c
+GPT-4o mini,sfdc_ai__DefaultOpenAIGPT4OmniMini,"GPT-4o mini (default, fast)",TRUE,10
+GPT-4o,sfdc_ai__DefaultGPT4Omni,GPT-4o,TRUE,20
+GPT-4.1,sfdc_ai__DefaultGPT41,GPT-4.1,TRUE,30
+GPT-4.1 Mini,sfdc_ai__DefaultGPT41Mini,GPT-4.1 Mini,TRUE,40
+Amazon Nova Lite,sfdc_ai__DefaultBedrockAmazonNovaLite,"Amazon Nova Lite on Amazon Bedrock",TRUE,45
+Amazon Nova Pro,sfdc_ai__DefaultBedrockAmazonNovaPro,"Amazon Nova Pro on Amazon Bedrock",TRUE,46
+Claude Sonnet 4,sfdc_ai__DefaultBedrockAnthropicClaude4Sonnet,"Anthropic Claude Sonnet 4 on Amazon Bedrock",TRUE,50
+Claude Sonnet 4.5,sfdc_ai__DefaultBedrockAnthropicClaude45Sonnet,"Anthropic Claude Sonnet 4.5 on Amazon Bedrock",TRUE,60
+Claude Haiku 4.5,sfdc_ai__DefaultBedrockAnthropicClaude45Haiku,"Anthropic Claude Haiku 4.5 on Amazon Bedrock",TRUE,70
+Claude Opus 4.5,sfdc_ai__DefaultBedrockAnthropicClaude45Opus,"Anthropic Claude Opus 4.5 on Amazon Bedrock",TRUE,75
+Gemini 2.5 Flash,sfdc_ai__DefaultVertexAIGemini25Flash001,"Gemini 2.5 Flash (Vertex AI)",TRUE,80
+Gemini 2.5 Pro,sfdc_ai__DefaultVertexAIGeminiPro25,"Gemini 2.5 Pro (Vertex AI)",TRUE,90

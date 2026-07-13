@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Finding__c</fullName>
+    <label>Finding</label>
+    <type>MasterDetail</type>
+    <referenceTo>AFTC_Finding__c</referenceTo>
+    <relationshipName>Recommendations</relationshipName>
+    <relationshipLabel>Recommendations</relationshipLabel>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

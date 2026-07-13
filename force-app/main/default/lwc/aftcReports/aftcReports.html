@@ -1,0 +1,79 @@
+<template>
+    <div class="reports">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Reports &amp; Analytics</h1>
+                <p class="page-subtitle">Comprehensive testing insights and compliance dashboard</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={isRefreshing} title="Refresh reports data"></lightning-button>
+                <lightning-button label="Export PDF" icon-name="utility:pdf_ext" onclick={handleExport}></lightning-button>
+            </div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <div class="stats-row">
+                <c-aftc-stat-card value={totalTests} label="Total Tests" icon-name="utility:science" variant="purple"></c-aftc-stat-card>
+                <c-aftc-stat-card value={totalPassed} label="Passed" icon-name="utility:check" variant="green"></c-aftc-stat-card>
+                <c-aftc-stat-card value={totalFailed} label="Failed" icon-name="utility:close" variant="red"></c-aftc-stat-card>
+                <c-aftc-stat-card value={totalSkipped} label="Skipped" icon-name="utility:forward" variant="orange"></c-aftc-stat-card>
+            </div>
+
+            <template if:true={hasData}>
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Result Distribution</span>
+                        </div>
+                        <c-aftc-chart-canvas chart-type="doughnut" chart-data={pieData} chart-options={pieOptions} height="220"></c-aftc-chart-canvas>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Compliance Scorecard</span>
+                        </div>
+                        <template for:each={compliance} for:item="c">
+                            <div key={c.name} class="compliance-item">
+                                <div class="comp-header">
+                                    <span>{c.name}</span>
+                                    <strong class={c.colorClass}>{c.score}%</strong>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class={c.barClass} style={c.barStyle}></div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <template if:true={hasCategoryBySuiteData}>
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Category by Test Suite</span>
+                        </div>
+                        <p class="card-desc slds-m-bottom_small">Pass/fail figures per testing dimension within each test suite.</p>
+                        <lightning-datatable key-field="id" data={categoryBySuiteData} columns={categoryBySuiteColumns} hide-checkbox-column></lightning-datatable>
+                    </div>
+                </template>
+                <template if:true={hasFailures}>
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Failure Summary by Suite &amp; Category</span>
+                        </div>
+                        <lightning-datatable key-field="id" data={failurePatterns} columns={failureColumns} hide-checkbox-column></lightning-datatable>
+                    </div>
+                </template>
+            </template>
+
+            <template if:false={hasData}>
+                <div class="empty-state">No test data available yet. Run some tests to see reports.</div>
+            </template>
+        </template>
+    </div>
+</template>

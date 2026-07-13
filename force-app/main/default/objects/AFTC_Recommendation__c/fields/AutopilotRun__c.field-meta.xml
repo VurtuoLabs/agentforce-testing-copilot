@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AutopilotRun__c</fullName>
+    <label>Autopilot Run</label>
+    <type>Lookup</type>
+    <referenceTo>AFTC_Autopilot_Run__c</referenceTo>
+    <relationshipLabel>Recommendations</relationshipLabel>
+    <relationshipName>Recommendations</relationshipName>
+    <required>false</required>
+    <description>Autopilot session that applied this recommendation (for reporting)</description>
+</CustomField>

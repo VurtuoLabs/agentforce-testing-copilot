@@ -1,0 +1,72 @@
+<template>
+    <div class="pii">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">PII Shield</h1>
+                <p class="page-subtitle">PII detection, anonymization, and compliance validation</p>
+            </div>
+            <lightning-button variant="brand" label="Scan for PII" icon-name="utility:search"
+                onclick={handleScan}></lightning-button>
+        </div>
+
+        <template if:true={hasRuns}>
+            <div class="run-select">
+                <lightning-combobox label="Select Test Run" value={selectedRunId}
+                    options={runOptions} onchange={handleRunChange}></lightning-combobox>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Anonymization Preview</span>
+                    </div>
+                    <lightning-datatable key-field="type" data={piiDetections}
+                        columns={piiColumns} hide-checkbox-column></lightning-datatable>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Strategies</span>
+                    </div>
+                    <template for:each={strategies} for:item="s">
+                        <div key={s.name} class="strategy-item">
+                            <div class="strat-header">
+                                <strong>{s.name}</strong>
+                                <span class={s.riskClass}>{s.risk} Risk</span>
+                            </div>
+                            <p class="strat-desc">{s.desc}</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">PII Test Results ({totalPiiTests} tests)</span>
+                    <c-aftc-status-badge status={overallStatus}></c-aftc-status-badge>
+                </div>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="result-num passed">{passedCount}</span>
+                        <span class="result-label">Passed</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-num failed">{failedCount}</span>
+                        <span class="result-label">Failed</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-num skipped">{skippedCount}</span>
+                        <span class="result-label">Skipped</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

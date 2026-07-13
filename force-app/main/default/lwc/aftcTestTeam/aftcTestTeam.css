@@ -1,0 +1,252 @@
+.test-team {
+    padding: 0 1rem 1rem;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 0.25rem 0;
+}
+
+.page-subtitle {
+    color: var(--lwc-colorTextWeak, #706e6b);
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.card {
+    background: var(--lwc-colorBackground, #fff);
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.07);
+    margin-bottom: 1rem;
+    padding: 1rem;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.card-title {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.card-subtitle {
+    font-size: 0.75rem;
+    color: var(--lwc-colorTextWeak, #706e6b);
+}
+
+.config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.config-item {
+    min-width: 0;
+}
+
+.stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.stat-item.stat-refresh {
+    justify-content: flex-end;
+}
+
+.stat-item.stat-progress-rings {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--lwc-colorTextWeak, #706e6b);
+}
+
+.stat-value {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.state-badge {
+    font-family: monospace;
+    font-size: 0.875rem;
+}
+
+.result-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.result-banner.success {
+    background: #04844b;
+    color: #fff;
+}
+
+.result-banner.stopped {
+    background: #706e6b;
+    color: #fff;
+}
+
+.timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.timeline-marker {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lwc-colorBrand, #0176d3);
+    flex-shrink: 0;
+    margin-top: 0.5rem;
+}
+
+.timeline-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+}
+
+.timeline-iter {
+    font-weight: 600;
+}
+
+.timeline-stats {
+    color: var(--lwc-colorTextWeak, #706e6b);
+    font-size: 0.875rem;
+}
+
+.timeline-time {
+    font-size: 0.75rem;
+    color: var(--lwc-colorTextWeak, #706e6b);
+}
+
+.log-container {
+    max-height: 300px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 0.8125rem;
+    background: var(--lwc-colorBackgroundAlt, #f3f3f3);
+    padding: 0.75rem;
+    border-radius: 0.25rem;
+}
+
+.log-entry {
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--lwc-colorBorder, #dddbda);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+}
+
+.log-entry:last-child {
+    border-bottom: none;
+}
+
+.log-time {
+    color: var(--lwc-colorTextWeak, #706e6b);
+    flex-shrink: 0;
+}
+
+.log-phase {
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.log-msg {
+    flex: 1;
+    min-width: 0;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+}
+
+.empty-hint {
+    color: var(--lwc-colorTextWeak, #706e6b);
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.past-run-section .config-item {
+    margin-bottom: 1rem;
+}
+
+.past-run-summary {
+    margin-bottom: 1.5rem;
+}
+
+.past-run-summary-header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+}
+
+.summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.error-msg {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: #f4e4e4;
+    color: #c23934;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.past-run-timeline,
+.past-run-logs {
+    margin-top: 1rem;
+}
+
+.past-run-timeline .card-subtitle,
+.past-run-logs .card-subtitle {
+    display: block;
+    margin-bottom: 0.5rem;
+}

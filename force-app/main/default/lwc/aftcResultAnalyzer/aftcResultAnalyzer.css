@@ -1,0 +1,171 @@
+:host { display: block; width: 100%; }
+
+.analyzer { width: 100%; }
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+.page-title { font-size: 1.125rem; font-weight: 700; color: #080707; }
+.page-subtitle { font-size: 0.8125rem; color: #706e6b; margin-top: 0.125rem; }
+.header-actions { display: flex; gap: 0.5rem; }
+
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+
+.card {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f3f3f3;
+}
+.card-title { font-size: 0.9375rem; font-weight: 600; color: #080707; }
+
+.root-cause-card { border-color: #6366f1; }
+
+.analysis-section { margin-bottom: 1.25rem; }
+.analysis-section h4 { font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.5rem; color: #6366f1; }
+.analysis-section p { font-size: 0.875rem; line-height: 1.7; color: #3e3e3c; }
+.prompt-hint { font-size: 0.75rem; color: #706e6b; margin-bottom: 0.5rem; }
+.root-cause-card .analysis-content { width: 100%; }
+.analysis-actions { margin-top: 1rem; }
+
+/* Detail tabs: Root Cause | Script | Prompt */
+.pattern-summary { margin-bottom: 0.75rem; }
+.detail-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid #e5e5e5;
+    margin-bottom: 1rem;
+}
+.detail-tab {
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #706e6b;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    margin-bottom: -1px;
+}
+.detail-tab:hover { color: #080707; }
+.detail-tab.active {
+    color: #6366f1;
+    border-bottom-color: #6366f1;
+}
+.detail-panel {
+    min-height: 120px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+.detail-section { padding: 0.25rem 0; }
+.empty-detail { font-size: 0.875rem; color: #706e6b; font-style: italic; }
+
+.spinner-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+}
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #706e6b;
+    font-size: 0.875rem;
+}
+
+.run-select { margin-bottom: 1rem; max-width: 400px; }
+
+/* Prompt preview modal */
+.prompt-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 7000;
+}
+.prompt-modal {
+    background: #fff;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.prompt-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e5e5e5;
+}
+.prompt-modal-header h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+}
+.prompt-modal-hint {
+    font-size: 0.8125rem;
+    color: #706e6b;
+    margin: 0.5rem 1.25rem 0;
+}
+.prompt-select-row {
+    padding: 0.5rem 1.25rem;
+}
+.prompt-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #080707;
+    margin-bottom: 0.5rem;
+}
+.prompt-content {
+    flex: 1;
+    overflow: auto;
+    padding: 1rem 1.25rem;
+    min-height: 200px;
+}
+.prompt-textarea {
+    width: 100%;
+    min-height: 280px;
+    padding: 0.75rem;
+    font-family: 'Salesforce Mono', 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    resize: vertical;
+    box-sizing: border-box;
+}
+.prompt-textarea:focus {
+    outline: none;
+    border-color: #0176d3;
+    box-shadow: 0 0 3px #0176d3;
+}
+.prompt-textarea-small {
+    min-height: 80px;
+}
+.prompt-additional-section {
+    padding: 0 1.25rem 1rem;
+}
+.prompt-modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid #e5e5e5;
+}

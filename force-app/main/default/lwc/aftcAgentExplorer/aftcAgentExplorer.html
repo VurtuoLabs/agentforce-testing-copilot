@@ -1,0 +1,214 @@
+<template>
+    <div class="explorer">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Agent Explorer</h1>
+                <p class="page-subtitle">Intelligent metadata parsing and permission analysis</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh"
+                    onclick={handleRefresh} disabled={isRefreshing} title="Refresh agent details"></lightning-button>
+                <lightning-button label={syncButtonLabel} icon-name="utility:download"
+                    onclick={handleSync} disabled={isSyncBusy}></lightning-button>
+                <template if:true={isSyncBusy}>
+                    <lightning-spinner alternative-text="Syncing..." size="small"></lightning-spinner>
+                </template>
+                <lightning-button variant="brand" label="Generate with Models API" icon-name="utility:sparkle"
+                    onclick={openGenerateModal} disabled={isGenerating}></lightning-button>
+            </div>
+        </div>
+
+        <template if:true={isSyncPolling}>
+            <div class="sync-banner">
+                <lightning-spinner alternative-text="Background sync" size="small"></lightning-spinner>
+                <span>Background sync in progress — retrieving agent script via Metadata API. This page will auto-update when complete.</span>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading agent details" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={error}>
+            <div class="error-container">
+                <p>{error}</p>
+            </div>
+        </template>
+
+        <template if:true={hasData}>
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Agent Overview</span>
+                        <c-aftc-status-badge status="pass"></c-aftc-status-badge>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Name:</span><strong>{agentName}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">API Name:</span><strong>{agentApiName}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Topics:</span><strong>{topicCount}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Actions:</span><strong>{actionCount}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Guardrails:</span><strong>{guardrailCount}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Last Synced:</span><strong>{lastSynced}</strong>
+                        </div>
+                        <div class="info-full">
+                            <span class="info-label">Description:</span><strong>{agentDescription}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Metadata Summary</span>
+                        <span class="tag tag-orange">{warningLabel}</span>
+                    </div>
+                    <div class="perm-list">
+                        <div class="perm-row">
+                            <span>Topics</span><strong>{topicCount}</strong>
+                        </div>
+                        <div class="perm-row">
+                            <span>Actions</span><strong>{actionCount}</strong>
+                        </div>
+                        <div class="perm-row">
+                            <span>Guardrails</span><strong>{guardrailCount}</strong>
+                        </div>
+                        <div class="perm-row">
+                            <span>Script Hash</span><strong>{agentData.ScriptHash__c}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Topics ({topicCount})</span>
+                    </div>
+                    <lightning-datatable
+                        key-field="name"
+                        data={topics}
+                        columns={topicColumns}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Actions ({actionCount})</span>
+                    </div>
+                    <lightning-datatable
+                        key-field="name"
+                        data={actions}
+                        columns={actionColumns}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </div>
+            </div>
+
+            <template if:true={hasScript}>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Agent Script</span>
+                    </div>
+                    <c-aftc-code-block code={scriptContent} language="agent-script"></c-aftc-code-block>
+                </div>
+            </template>
+        </template>
+
+        <template if:true={showModal}>
+            <section class="modal-overlay" onclick={closeModal}>
+                <div class="modal" onclick={stopPropagation}>
+                    <div class="modal-header">
+                        <h3>Generate Test Cases</h3>
+                        <lightning-button-icon icon-name="utility:close" onclick={closeModal}></lightning-button-icon>
+                    </div>
+                    <div class="modal-body">
+                        <div class="slds-m-bottom_small">
+                            <span class="info-label">Target Agent</span>
+                            <p class="agent-display">{agentName}</p>
+                        </div>
+                        <lightning-input label="Suite Name" value={suiteName}
+                            onchange={handleSuiteNameChange} class="slds-m-top_small"></lightning-input>
+                        <lightning-input type="number" label="Test cases per dimension" value={casesPerCategory}
+                            min="1" max="300" onchange={handleCasesPerCategoryChange}
+                            class="slds-m-top_small"
+                            field-level-help="Number of test cases to generate for each selected dimension (1–300)"></lightning-input>
+                        <lightning-combobox label="LLM Model" value={selectedModel}
+                            options={modelOptions} onchange={handleModelChange}
+                            class="slds-m-top_small"
+                            field-level-help="Salesforce Models API model for test case generation. See Supported Models in Agentforce docs."></lightning-combobox>
+                        <lightning-input label="Domain / Industry" value={domainContext}
+                            placeholder="e.g. Retail, Cloud Kicks footwear, Healthcare"
+                            onchange={handleDomainContextChange} class="slds-m-top_small"
+                            field-level-help="Optional. Helps generate more relevant, domain-specific test scenarios."></lightning-input>
+                        <lightning-textarea label="Additional Instructions" value={additionalInstructions}
+                            placeholder="e.g. Focus on order cancellation flows, include timeout scenarios, test multilingual support"
+                            onchange={handleAdditionalInstructionsChange} class="slds-m-top_small"
+                            field-level-help="Optional. Custom guidance to improve test quality—focus areas, edge cases, or constraints."></lightning-textarea>
+                        <div class="slds-m-top_small">
+                            <lightning-input type="checkbox" label="Enable Multi-Turn Conversations"
+                                checked={multiTurnEnabled} onchange={handleMultiTurnToggle}
+                                field-level-help="Generate multi-turn conversation test cases with 2-5 sequential turns per test. Tests context retention, topic switching, and conversation flow."></lightning-input>
+                        </div>
+                        <div class="category-selection slds-m-top_medium">
+                            <div class="selection-header slds-m-bottom_x-small">
+                                <span class="selection-label">Testing dimensions</span>
+                                <span class="selection-hint">{selectedCount} selected</span>
+                            </div>
+                            <div class="selection-actions slds-m-bottom_x-small">
+                                <lightning-button variant="base" label="Select All" onclick={handleSelectAll} class="slds-m-right_x-small"></lightning-button>
+                                <lightning-button variant="base" label="Select None" onclick={handleSelectNone}></lightning-button>
+                            </div>
+                            <div class="category-checkbox-group">
+                                <template for:each={categoriesWithChecked} for:item="cat">
+                                    <div key={cat.id} class="category-checkbox-row">
+                                        <lightning-input type="checkbox" name={cat.id}
+                                            label={cat.name} checked={cat.checked}
+                                            onchange={handleCategoryToggle}></lightning-input>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="custom-category slds-m-top_medium">
+                                <span class="selection-label slds-m-bottom_x-small">Add custom category</span>
+                                <div class="custom-category-input">
+                                    <lightning-input placeholder="Enter custom category name"
+                                        value={customCategoryInput} onchange={handleCustomCategoryInput}
+                                        onkeydown={handleCustomCategoryKeydown}></lightning-input>
+                                    <lightning-button variant="neutral" label="Add" onclick={handleAddCustomCategory}
+                                        class="slds-m-left_x-small"></lightning-button>
+                                </div>
+                                <template if:true={hasCustomCategories}>
+                                    <div class="custom-category-chips slds-m-top_x-small">
+                                        <template for:each={customCategories} for:item="cat">
+                                            <span key={cat} class="custom-chip" data-category={cat} onclick={handleRemoveCustomCategory}>
+                                                {cat}
+                                                <lightning-button-icon icon-name="utility:close" size="xx-small"
+                                                    alternative-text="Remove" class="chip-remove"></lightning-button-icon>
+                                            </span>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <lightning-button variant="brand" label="Generate Test Cases"
+                                onclick={handleGenerate} disabled={isGenerating}></lightning-button>
+                            <lightning-button label="Cancel" onclick={closeModal}></lightning-button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>

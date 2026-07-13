@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>JudgeSelected__c</fullName>
+    <label>Judge Selected</label>
+    <description>True when the Judge LLM selected this evaluation as the best for the test case</description>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+</CustomField>

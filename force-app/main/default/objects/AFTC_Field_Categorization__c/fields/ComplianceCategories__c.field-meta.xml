@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ComplianceCategories__c</fullName>
+    <label>Compliance Categorization</label>
+    <description>Semicolon-separated: PII, HIPAA, GDPR, PCI, COPPA, CCPA</description>
+    <type>Text</type>
+    <length>255</length>
+</CustomField>
