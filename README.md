@@ -97,4 +97,4 @@ The root `package.json` ("salesforce-app") wires up LWC unit testing and code qu
 
 ## License
 
-MIT License, see [LICENSE](LICENSE). Applies to the root `force-app/` package and all three services (`testing-agent-team`, `testing-agent-team-local`, `visual-test-service`).
+[MIT](LICENSE) © 2026 VurtuoLabs. Applies to the root `force-app/` package and all three services (`testing-agent-team`, `testing-agent-team-local`, `visual-test-service`).
