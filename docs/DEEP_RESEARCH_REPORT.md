@@ -8,7 +8,7 @@
 ## Table of Contents
 
 1. [Project Overview](#1-project-overview)
-2. [Architecture Analysis — How I Would Design This](#2-architecture-analysis--how-i-would-design-this)
+2. [Architecture Analysis, How I Would Design This](#2-architecture-analysis-how-i-would-design-this)
 3. [AppExchange Readiness Score](#3-appexchange-readiness-score)
 4. [Thorough Code Review](#4-thorough-code-review)
 5. [Project Status Snapshot](#5-project-status-snapshot)
@@ -167,17 +167,17 @@ Results persisted back to Salesforce (Custom Objects + Platform Events)
 
 ---
 
-## 2. Architecture Analysis — How I Would Design This
+## 2. Architecture Analysis, How I Would Design This
 
 ### 2.1 What Is Well-Designed
 
 | Aspect | Assessment |
 |--------|-----------|
-| **Separation of concerns** | Heavy AI orchestration offloaded to Heroku (FastAPI), browser automation isolated in a separate Node service — correct approach |
+| **Separation of concerns** | Heavy AI orchestration offloaded to Heroku (FastAPI), browser automation isolated in a separate Node service, correct approach |
 | **DSPy framework** | Good choice for structured test generation and evaluation with LLM programming |
 | **Multi-judge evaluation** | Panel with confidence aggregation across LLM providers is sophisticated and valuable |
 | **Platform Events** | Using `AFTC_Progress__e` for real-time progress is the correct Salesforce pattern |
-| **Rate limiter** | Redis token bucket for Salesforce API calls prevents 429 errors — production-grade |
+| **Rate limiter** | Redis token bucket for Salesforce API calls prevents 429 errors, production-grade |
 | **Batch/Queueable pattern** | Proper async Apex respects governor limits |
 | **Channel abstraction** | Visual test service supports multiple agent channels via base class pattern |
 | **Two-phase deploy** | Metadata API deploy with BotVersion draft + AiAuthoringBundle mirrors correct Salesforce flow |
@@ -186,13 +186,13 @@ Results persisted back to Salesforce (Custom Objects + Platform Events)
 
 | Area | Current Design | Recommended Design |
 |------|---------------|-------------------|
-| **Namespace** | Empty string `""` in sfdx-project.json | Register `aftc` namespace immediately — this is an AppExchange hard blocker |
+| **Namespace** | Empty string `""` in sfdx-project.json | Register `aftc` namespace immediately, this is an AppExchange hard blocker |
 | **Controller** | Single monolithic `AftcController.cls` (~65KB, 50+ methods) | Split into domain controllers: `TestRunController`, `AgentController`, `EvalController`, `AutopilotController` |
 | **API Versions** | Hardcoded v65.0 / v66.0 scattered across classes | Single constant class or Custom Metadata (`AFTC_Config__mdt`) for API version |
-| **Model Config** | Hardcoded model names like `sfdc_ai__DefaultOpenAIGPT4OmniMini` in 4+ files | Already have `AFTC_LLM_Model__c` custom object — use it everywhere instead of hardcoding |
+| **Model Config** | Hardcoded model names like `sfdc_ai__DefaultOpenAIGPT4OmniMini` in 4+ files | Already have `AFTC_LLM_Model__c` custom object, use it everywhere instead of hardcoding |
 | **Session Handling** | `UserInfo.getSessionId()` + VF page hack | Named Credentials with OAuth 2.0 exclusively |
 | **Error Strategy** | Mix of `AuraHandledException`, generic catches, silent failures | Centralized error handler class with consistent logging and user-facing messages |
-| **i18n** | All strings hardcoded in Apex and LWC | Custom Labels from day one — required for AppExchange |
+| **i18n** | All strings hardcoded in Apex and LWC | Custom Labels from day one, required for AppExchange |
 | **Test Architecture** | 15 test classes for 65 production classes | Test factory pattern with shared test data builders, one test class per service minimum |
 | **SOQL Layer** | Queries embedded directly in service classes | Selector layer (SOQL abstraction) for reusable, testable queries |
 | **Configuration** | Scattered constants and magic numbers | Centralized configuration via `AFTC_Config__mdt` custom metadata |
@@ -235,20 +235,20 @@ Results persisted back to Salesforce (Custom Objects + Platform Events)
 
 ### 2.4 Key Architectural Principles I Would Enforce
 
-1. **No hardcoded values** — All configuration in Custom Metadata Types or Custom Settings
-2. **Named Credentials only** — Zero session ID usage for API calls
-3. **Selector pattern** — All SOQL in dedicated selector classes for reuse and testability
-4. **Domain controllers** — Max 500 lines per controller, organized by domain
-5. **Custom Labels** — Every user-facing string externalized for i18n
-6. **Test data factories** — Shared test data builder pattern across all test classes
-7. **Centralized error handler** — Consistent error logging, classification, and user messaging
-8. **Accessibility first** — ARIA attributes, keyboard navigation, screen reader support in all LWC
+1. **No hardcoded values**, All configuration in Custom Metadata Types or Custom Settings
+2. **Named Credentials only**, Zero session ID usage for API calls
+3. **Selector pattern**, All SOQL in dedicated selector classes for reuse and testability
+4. **Domain controllers**, Max 500 lines per controller, organized by domain
+5. **Custom Labels**, Every user-facing string externalized for i18n
+6. **Test data factories**, Shared test data builder pattern across all test classes
+7. **Centralized error handler**, Consistent error logging, classification, and user messaging
+8. **Accessibility first**, ARIA attributes, keyboard navigation, screen reader support in all LWC
 
 ---
 
 ## 3. AppExchange Readiness Score
 
-### 3.1 Overall Score: 28/100 — NOT READY FOR SUBMISSION
+### 3.1 Overall Score: 28/100, NOT READY FOR SUBMISSION
 
 ### 3.2 Score Breakdown
 
@@ -281,10 +281,10 @@ Results persisted back to Salesforce (Custom Objects + Platform Events)
 | SOQL injection via string concatenation (even with `escapeSingleQuotes`) | CRITICAL | `DebugLogService.cls` | 62-63, 338-339 |
 | SOQL injection in Tooling API queries | CRITICAL | `PermissionAnalysisService.cls` | 196, 212 |
 | No `SECURITY_ENFORCED` in dynamic SOQL | MEDIUM | `AftcController.cls` | 143-153 |
-| No explicit FLS checks beyond USER_MODE | MEDIUM | Multiple service classes | — |
+| No explicit FLS checks beyond USER_MODE | MEDIUM | Multiple service classes |, |
 | Session ID exposure via VF page + `UserInfo.getSessionId()` fallback | MEDIUM | `DebugLogService.cls` | 5-10 |
 | Session ID in HTTP Authorization headers | MEDIUM | `PermissionAnalysisService.cls` | 1162 |
-| Hardcoded API versions (v65.0 and v66.0 mixed) | LOW | Multiple files | — |
+| Hardcoded API versions (v65.0 and v66.0 mixed) | LOW | Multiple files |, |
 
 #### 3.3.2 Packaging (40/100)
 
@@ -298,7 +298,7 @@ Results persisted back to Salesforce (Custom Objects + Platform Events)
 
 | Issue | Severity | Details |
 |-------|----------|---------|
-| **No namespace configured** | **CRITICAL BLOCKER** | `sfdx-project.json` line 9: `"namespace": ""` — AppExchange managed packages REQUIRE a namespace |
+| **No namespace configured** | **CRITICAL BLOCKER** | `sfdx-project.json` line 9: `"namespace": ""`, AppExchange managed packages REQUIRE a namespace |
 | API version inconsistency in code | MEDIUM | AgentParserService uses v66.0, DebugLogService uses v65.0 |
 | No package version defined | LOW | No `versionNumber` or `versionName` in sfdx-project.json |
 
@@ -382,7 +382,7 @@ Results persisted back to Salesforce (Custom Objects + Platform Events)
 
 | Requirement | Status | Details |
 |-------------|--------|---------|
-| Custom Labels (i18n) | MISSING | All text hardcoded in Apex and LWC — no `.labels-meta.xml` files |
+| Custom Labels (i18n) | MISSING | All text hardcoded in Apex and LWC, no `.labels-meta.xml` files |
 | ARIA attributes | MISSING | LWC components lack aria-labels, roles, descriptions |
 | Alt text | MISSING | No visible alt-text for images or icons |
 | Keyboard navigation | UNKNOWN | Not explicitly implemented |
@@ -468,8 +468,8 @@ AFTC_Test_Run__c run = runs[0];
 ```
 
 **Additional occurrences:**
-- `AftcController.cls` (lines 51, 125, 201) — Multiple queries return lists but accessed without size checks
-- `ConversationDataService.cls` (lines 94-96) — Inconsistently applied
+- `AftcController.cls` (lines 51, 125, 201), Multiple queries return lists but accessed without size checks
+- `ConversationDataService.cls` (lines 94-96), Inconsistently applied
 
 ---
 
@@ -737,7 +737,7 @@ private static final Integer DEFAULT_FULL_RUN_CASE_COUNT = 3600;
 **Problem:**
 ```javascript
 export function exportCSVFile(columns, data, fileTitle) {
-    // fileTitle is not validated — path injection possible
+    // fileTitle is not validated, path injection possible
     navigator.msSaveBlob(blob, (fileTitle || 'export') + '.csv');
 }
 ```
@@ -867,7 +867,7 @@ public static void handleAfterInsert(List<AFTC_Progress__e> records) {
 
 | Aspect | Details |
 |--------|---------|
-| `with sharing` enforcement | All 48+ Apex classes use `with sharing` — correct for AppExchange |
+| `with sharing` enforcement | All 48+ Apex classes use `with sharing`, correct for AppExchange |
 | `WITH USER_MODE` in SOQL | Consistently applied across queries |
 | No hardcoded credentials | Zero API keys, passwords, or org IDs in code |
 | Safe LWC rendering | No `innerHTML`, `eval()`, or `Function()` constructor usage |

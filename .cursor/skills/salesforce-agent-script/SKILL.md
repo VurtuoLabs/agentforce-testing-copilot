@@ -9,7 +9,7 @@ metadata:
 
 # Salesforce Agent Script
 
-Agent Script is Salesforce's declarative DSL for building Agentforce agents with hybrid reasoning — combining LLM flexibility with deterministic business logic.
+Agent Script is Salesforce's declarative DSL for building Agentforce agents with hybrid reasoning, combining LLM flexibility with deterministic business logic.
 
 ## Language Essentials
 
@@ -18,17 +18,17 @@ Agent Script is a **compiled**, **whitespace-sensitive** language. When saved, i
 ### Two Instruction Types
 
 - **Prompt instructions** (`|`): Natural language sent to the LLM for reasoning.
-- **Logic instructions** (`->`/`-`): Deterministic — run every time (actions, variable sets, conditionals, transitions).
+- **Logic instructions** (`->`/`-`): Deterministic, run every time (actions, variable sets, conditionals, transitions).
 
 ### Syntax Fundamentals
 
-- **Key-value structure**: `key: value` — all properties follow this pattern.
-- **Indentation**: Pick one style and be consistent — 2-space, 3-space, or tabs. **NEVER mix tabs and spaces** (causes `SyntaxError: You cannot mix spaces and tabs for indentation`).
+- **Key-value structure**: `key: value`, all properties follow this pattern.
+- **Indentation**: Pick one style and be consistent, 2-space, 3-space, or tabs. **NEVER mix tabs and spaces** (causes `SyntaxError: You cannot mix spaces and tabs for indentation`).
 - **Resource references**: `@variables.name`, `@actions.my_action`, `@topic.My_Topic`, `@outputs.result`, `@utils.transition to`, `@session.sessionID`, `@context.userProfile`.
-- **Variable interpolation in prompts**: `{!@variables.my_var}` — use ONLY in template strings.
-- **Variable refs in conditions/logic**: `@variables.my_var` — use WITHOUT `{!}` wrapper.
-- **Action references in prompts**: `{!@actions.my_tool}` — embeds full action definition to guide LLM tool selection.
-- **Ellipsis (`...`)**: LLM slot-filling — agent determines value from conversation.
+- **Variable interpolation in prompts**: `{!@variables.my_var}`, use ONLY in template strings.
+- **Variable refs in conditions/logic**: `@variables.my_var`, use WITHOUT `{!}` wrapper.
+- **Action references in prompts**: `{!@actions.my_tool}`, embeds full action definition to guide LLM tool selection.
+- **Ellipsis (`...`)**: LLM slot-filling, agent determines value from conversation.
 - **Booleans**: Must be capitalized: `True` / `False` (Python-style).
 - **Block names**: Case-sensitive: `config:` not `Config:`.
 
@@ -62,7 +62,7 @@ Within `|` template strings, use `{!expression}`:
 | Logical | `and`, `or`, `not` |
 | Arithmetic | `+`, `-` |
 
-**Note**: `else if` is **not** supported — use sequential `if` blocks.
+**Note**: `else if` is **not** supported, use sequential `if` blocks.
 
 ## Script Blocks
 
@@ -81,7 +81,7 @@ Within `|` template strings, use `{!expression}`:
 - **Mutable**: Read/write. `customer_name: mutable string = ""`. Use for state.
 - **Linked**: Read-only from `@session`/`@context`. `session_id: linked string` + `source: @session.sessionID`.
 - **System**: Predefined, read-only. `@system_variables.user_input` = customer's most recent utterance.
-- **A variable cannot be both mutable AND linked** — compilation error.
+- **A variable cannot be both mutable AND linked**, compilation error.
 
 ### start_agent and topic
 
@@ -95,7 +95,7 @@ Within `|` template strings, use `{!expression}`:
 | Concept | Block | Execution |
 |---------|-------|-----------|
 | **Actions** | `topic.actions` | Called deterministically with `run @actions.name` |
-| **Tools** | `topic.reasoning.actions` | Exposed to LLM — LLM chooses when to call |
+| **Tools** | `topic.reasoning.actions` | Exposed to LLM, LLM chooses when to call |
 
 ### Action Targets
 
@@ -173,7 +173,7 @@ topic greeting:
 - Avoid transition loops between topics.
 - Write detailed, unique descriptions for topics and tools.
 - Use `{!@actions.action_name}` in instructions to guide LLM tool selection.
-- Keep `after_reasoning` fast — use for logging and cleanup, not main logic.
+- Keep `after_reasoning` fast, use for logging and cleanup, not main logic.
 
 ## Quick Reference
 

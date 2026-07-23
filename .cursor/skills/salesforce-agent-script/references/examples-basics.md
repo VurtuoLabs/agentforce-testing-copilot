@@ -1,4 +1,4 @@
-# Agent Script Examples — Basics
+# Agent Script Examples, Basics
 
 Foundational examples from the [agent-script-recipes](https://github.com/trailheadapps/agent-script-recipes) repository. Each recipe is standalone and working.
 

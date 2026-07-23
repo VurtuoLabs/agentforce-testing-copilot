@@ -15,11 +15,11 @@ Variables let agents track information across conversation turns. All variables 
 
 ### Variable Categories
 
-- **Mutable variable**: Read/write — can be changed by the agent via `set`. Marked with `mutable` keyword.
-- **Linked variable**: Read-only — value from external source (`@session`, `@context`). Cannot be modified by the agent.
+- **Mutable variable**: Read/write, can be changed by the agent via `set`. Marked with `mutable` keyword.
+- **Linked variable**: Read-only, value from external source (`@session`, `@context`). Cannot be modified by the agent.
 - **System variable**: Predefined, prepopulated by the system.
 
-**A variable cannot be both mutable AND linked** — this is a compilation error.
+**A variable cannot be both mutable AND linked**, this is a compilation error.
 
 ### Declaring Mutable Variables
 
@@ -37,7 +37,7 @@ variables:
       description: "List of order IDs"
 ```
 
-Slot-fill variable — LLM asks user for the value and captures it automatically:
+Slot-fill variable, LLM asks user for the value and captures it automatically:
 
 ```
    customer_name: mutable string = ...
@@ -85,10 +85,10 @@ variables:
 | `number` | Numeric values (integers or decimals) | `0` |
 | `boolean` | True/false flags (**must be capitalized**: `True`/`False`) | `False` |
 | `object` | Structured data (key-value) | `{}` |
-| `date` | Calendar dates | — |
-| `timestamp` | Date and time | — |
-| `currency` | Money values | — |
-| `id` | Unique identifiers | — |
+| `date` | Calendar dates |, |
+| `timestamp` | Date and time |, |
+| `currency` | Money values |, |
+| `id` | Unique identifiers |, |
 | `list[T]` | Arrays of type T (e.g., `list[object]`, `list[string]`) | `[]` |
 
 ### Referencing Variables
@@ -504,9 +504,9 @@ else:
 
 ### Null vs Empty Checks
 
-- `@variables.value is None` — variable has no value assigned
-- `@variables.value == ""` — variable has an empty string
-- `not @variables.value` — falsy check (None, empty string, 0, False)
+- `@variables.value is None`, variable has no value assigned
+- `@variables.value == ""`, variable has an empty string
+- `not @variables.value`, falsy check (None, empty string, 0, False)
 
 ---
 
@@ -724,9 +724,9 @@ Agent names, topic names, action names, and variable names:
 ### Indentation
 
 Agent Script uses whitespace indentation (like Python). Pick one style and be consistent:
-- 2-space indent — works
-- 3-space indent — works
-- Tabs — works
+- 2-space indent, works
+- 3-space indent, works
+- Tabs, works
 
 **NEVER mix tabs and spaces in the same file.** This causes: `SyntaxError: You cannot mix spaces and tabs for indentation`
 

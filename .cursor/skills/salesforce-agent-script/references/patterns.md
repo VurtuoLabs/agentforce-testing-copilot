@@ -2,7 +2,7 @@
 
 ## Topic Transitions
 
-Move execution from one topic to another with `@utils.transition to`. Transitions are one-way — the current prompt is discarded and the new topic is processed.
+Move execution from one topic to another with `@utils.transition to`. Transitions are one-way, the current prompt is discarded and the new topic is processed.
 
 ### LLM-Driven Transitions (as tools)
 
@@ -63,7 +63,7 @@ reasoning:
 - Provide clear descriptions.
 - Place deterministic transitions at the top of instructions.
 - Avoid transition loops.
-- Use deterministic transitions sparingly — let LLM choose when possible.
+- Use deterministic transitions sparingly, let LLM choose when possible.
 
 ---
 
@@ -165,7 +165,7 @@ if (@variables.cart_total > @variables.budget) and (@variables.budget > 0):
 
 ### Best Practices
 
-- Keep conditions simple — break complex logic into separate variables.
+- Keep conditions simple, break complex logic into separate variables.
 - Use `is None` for null checks, `== ""` for empty strings.
 - Initialize variables with defaults for reliable checks.
 - Use sequential `if` blocks instead of `else if` (not supported).
@@ -274,7 +274,7 @@ Poor:
 
 ```
 instructions:->
-   # Calls action EVERY turn — wasteful
+   # Calls action EVERY turn, wasteful
    run @actions.get_order_status
       with order_id=@variables.order_id
 ```
@@ -780,7 +780,7 @@ run @actions.lookup_current_order
 
 ### Share State Between Topics
 
-Variables are global — all topics can access all variables:
+Variables are global, all topics can access all variables:
 
 ```
 # Set in one topic
@@ -806,5 +806,5 @@ reasoning:
 ### Best Practices
 
 - Name variables descriptively: `order_return_eligible` not `flag1`.
-- Use variables as action inputs sparingly in reasoning actions — over-specifying can cause inconsistent action selection.
+- Use variables as action inputs sparingly in reasoning actions, over-specifying can cause inconsistent action selection.
 - In reasoning instructions, always manually assign variables to action inputs and outputs.

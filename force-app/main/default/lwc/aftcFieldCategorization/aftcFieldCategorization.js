@@ -75,7 +75,7 @@ export default class AftcFieldCategorization extends LightningElement {
                     label: c,
                     class: this.getComplianceClass(c)
                 })),
-                reasoningText: sugg?.reasoning || '—'
+                reasoningText: sugg?.reasoning || ', '
             };
         });
         if (this.filterSensitiveOnly) {

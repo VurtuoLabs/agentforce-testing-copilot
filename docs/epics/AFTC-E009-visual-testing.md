@@ -39,17 +39,17 @@ Salesforce Org (AFTC)
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E009-T001 | Build HTTP callout to Heroku visual test service | Task | — | `DONE` | `VisualTestService.cls` |
-| AFTC-E009-T002 | Build visual test results API layer | Task | — | `DONE` | `VisualTestResultsAPI.cls` |
-| AFTC-E009-T003 | Create batch processor for parallel visual runs | Task | — | `DONE` | `VisualRunBatch.cls` |
-| AFTC-E009-T004 | Create status polling queueable | Task | — | `DONE` | `VisualRunPollQueueable.cls` |
-| AFTC-E009-T005 | Create scheduled polling fallback | Task | — | `DONE` | `VisualRunPollScheduled.cls` |
+| AFTC-E009-T001 | Build HTTP callout to Heroku visual test service | Task |, | `DONE` | `VisualTestService.cls` |
+| AFTC-E009-T002 | Build visual test results API layer | Task |, | `DONE` | `VisualTestResultsAPI.cls` |
+| AFTC-E009-T003 | Create batch processor for parallel visual runs | Task |, | `DONE` | `VisualRunBatch.cls` |
+| AFTC-E009-T004 | Create status polling queueable | Task |, | `DONE` | `VisualRunPollQueueable.cls` |
+| AFTC-E009-T005 | Create scheduled polling fallback | Task |, | `DONE` | `VisualRunPollScheduled.cls` |
 
 #### AFTC-E009-S002: As a tester, I want visual test results evaluated by an LLM for nuanced pass/fail
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E009-T006 | Build LLM evaluation queueable for visual results | Task | — | `DONE` | `VisualTestLLMEvalQueueable.cls` |
+| AFTC-E009-T006 | Build LLM evaluation queueable for visual results | Task |, | `DONE` | `VisualTestLLMEvalQueueable.cls` |
 
 ### AFTC-E009-F002: Visual Results UI
 
@@ -57,8 +57,8 @@ Salesforce Org (AFTC)
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E009-T007 | Build Visual Test Results LWC component | Task | — | `DONE` | `lwc/aftcVisualTestResults` |
-| AFTC-E009-T008 | Display screenshots with pass/fail overlay | Task | — | `DONE` | `lwc/aftcVisualTestResults` |
+| AFTC-E009-T007 | Build Visual Test Results LWC component | Task |, | `DONE` | `lwc/aftcVisualTestResults` |
+| AFTC-E009-T008 | Display screenshots with pass/fail overlay | Task |, | `DONE` | `lwc/aftcVisualTestResults` |
 
 ### AFTC-E009-F003: Heroku Service (External)
 
@@ -66,12 +66,12 @@ Salesforce Org (AFTC)
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E009-T009 | Build Playwright test runner service | Task | — | `DONE` | `visual-test-service/` |
-| AFTC-E009-T010 | Implement OAuth 2.0 client credentials login | Task | — | `DONE` | `visual-test-service/` |
-| AFTC-E009-T011 | Build results viewer web UI | Task | — | `DONE` | `visual-test-service/` |
-| AFTC-E009-T012 | Configure Heroku deployment (buildpack, Procfile) | Task | — | `DONE` | `visual-test-service/` |
-| AFTC-E009-T013 | Create Named Credential for visual test service | Task | — | `DONE` | `namedCredentials/AFTC_Visual_Test_Service` |
-| AFTC-E009-T014 | Create Custom Metadata config record | Task | — | `DONE` | `customMetadata/AFTC_Config.Visual_Test_Service` |
+| AFTC-E009-T009 | Build Playwright test runner service | Task |, | `DONE` | `visual-test-service/` |
+| AFTC-E009-T010 | Implement OAuth 2.0 client credentials login | Task |, | `DONE` | `visual-test-service/` |
+| AFTC-E009-T011 | Build results viewer web UI | Task |, | `DONE` | `visual-test-service/` |
+| AFTC-E009-T012 | Configure Heroku deployment (buildpack, Procfile) | Task |, | `DONE` | `visual-test-service/` |
+| AFTC-E009-T013 | Create Named Credential for visual test service | Task |, | `DONE` | `namedCredentials/AFTC_Visual_Test_Service` |
+| AFTC-E009-T014 | Create Custom Metadata config record | Task |, | `DONE` | `customMetadata/AFTC_Config.Visual_Test_Service` |
 
 ---
 

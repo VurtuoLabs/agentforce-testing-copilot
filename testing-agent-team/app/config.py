@@ -10,7 +10,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    # Explicit Heroku names — avoids relying on snake_case ↔ env mapping alone.
+    # Explicit Heroku names, avoids relying on snake_case ↔ env mapping alone.
     database_url: str = Field(
         default="postgresql://localhost:5432/agent_test_team",
         validation_alias=AliasChoices("DATABASE_URL", "database_url"),
@@ -34,7 +34,7 @@ class Settings(BaseSettings):
 
     encryption_key: str = ""
 
-    # LLM — provider-agnostic. Model strings follow LiteLLM convention:
+    # LLM, provider-agnostic. Model strings follow LiteLLM convention:
     #   openai/gpt-4o, anthropic/claude-sonnet-4-5-20250929, gemini/gemini-2.5-pro,
     #   vertex_ai/gemini-2.0-flash, ollama_chat/llama3.2, databricks/..., etc.
     # Set provider-specific env vars (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY,

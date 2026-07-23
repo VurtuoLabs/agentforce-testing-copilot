@@ -48,7 +48,7 @@ def _run_mission_inner(mission: Mission, db: Session):
 
     # ── Step 1: Context fetch ──
     _update_status(mission, "context_fetch", db)
-    _log(db, mission.id, "lead", "Starting mission — fetching Salesforce context")
+    _log(db, mission.id, "lead", "Starting mission, fetching Salesforce context")
     ctx = context_agent.run(mission, db)
     _log(db, mission.id, "context", f"Context ready (script={len(ctx.script_snapshot)} chars, bot={ctx.bot_label})")
 
@@ -105,7 +105,7 @@ def _run_mission_inner(mission: Mission, db: Session):
                 db,
                 mission.id,
                 "lead",
-                f"Iteration {iteration_num}: visual (Playwright) run — channel={'set' if ch else 'MISSING'}, runner={'ready' if en else 'NOT INSTALLED'}",
+                f"Iteration {iteration_num}: visual (Playwright) run, channel={'set' if ch else 'MISSING'}, runner={'ready' if en else 'NOT INSTALLED'}",
             )
         else:
             _log(db, mission.id, "lead", f"Iteration {iteration_num}: Agent API run")

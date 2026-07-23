@@ -80,7 +80,7 @@ def run(script_snapshot: str, bot_label: str, context_json: dict) -> List[TestCa
 
     generator = TestGeneratorModule()
     cases = generator(
-        agent_description=f"{bot_label} — Salesforce Agentforce agent",
+        agent_description=f"{bot_label}, Salesforce Agentforce agent",
         agent_instructions=script_snapshot or "(no script available)",
         additional_context=json.dumps(context_json, default=str),
     )

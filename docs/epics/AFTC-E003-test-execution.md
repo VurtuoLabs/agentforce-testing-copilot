@@ -21,20 +21,20 @@ Execute test suites against Agentforce agents using the Salesforce AI Evaluation
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E003-T001 | Implement AI Evaluation API callout (start run) | Task | — | `DONE` | `TestExecutionService.cls` |
-| AFTC-E003-T002 | Build run status polling mechanism | Task | — | `DONE` | `TestExecutionService.cls` |
-| AFTC-E003-T003 | Parse evaluation results into AFTC_Test_Result__c | Task | — | `DONE` | `TestExecutionService.cls` |
-| AFTC-E003-T004 | Handle multi-turn result mapping to AFTC_Turn_Result__c | Task | — | `DONE` | `TestExecutionService.cls` |
-| AFTC-E003-T005 | Build batch executor for parallel test runs | Task | — | `DONE` | `TestExecBatch.cls` |
+| AFTC-E003-T001 | Implement AI Evaluation API callout (start run) | Task |, | `DONE` | `TestExecutionService.cls` |
+| AFTC-E003-T002 | Build run status polling mechanism | Task |, | `DONE` | `TestExecutionService.cls` |
+| AFTC-E003-T003 | Parse evaluation results into AFTC_Test_Result__c | Task |, | `DONE` | `TestExecutionService.cls` |
+| AFTC-E003-T004 | Handle multi-turn result mapping to AFTC_Turn_Result__c | Task |, | `DONE` | `TestExecutionService.cls` |
+| AFTC-E003-T005 | Build batch executor for parallel test runs | Task |, | `DONE` | `TestExecBatch.cls` |
 
 #### AFTC-E003-S002: As a tester, I want real-time progress updates so I know how far along a test run is
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E003-T006 | Publish AFTC_Progress__e platform events during runs | Task | — | `DONE` | `TestExecutionService.cls` |
-| AFTC-E003-T007 | Create platform event trigger handler | Task | — | `DONE` | `AFTC_ProgressTriggerHandler.cls` |
-| AFTC-E003-T008 | Create trigger on AFTC_Progress__e | Task | — | `DONE` | `AFTC_ProgressTrigger.trigger` |
-| AFTC-E003-T009 | Configure platform event subscriber | Task | — | `DONE` | `AFTC_Progress_Config.platformEventSubscriberConfig` |
+| AFTC-E003-T006 | Publish AFTC_Progress__e platform events during runs | Task |, | `DONE` | `TestExecutionService.cls` |
+| AFTC-E003-T007 | Create platform event trigger handler | Task |, | `DONE` | `AFTC_ProgressTriggerHandler.cls` |
+| AFTC-E003-T008 | Create trigger on AFTC_Progress__e | Task |, | `DONE` | `AFTC_ProgressTrigger.trigger` |
+| AFTC-E003-T009 | Configure platform event subscriber | Task |, | `DONE` | `AFTC_Progress_Config.platformEventSubscriberConfig` |
 
 ### AFTC-E003-F002: Test Runner UI
 
@@ -42,9 +42,9 @@ Execute test suites against Agentforce agents using the Salesforce AI Evaluation
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E003-T010 | Build Test Runner LWC component | Task | — | `DONE` | `lwc/aftcTestRunner` |
-| AFTC-E003-T011 | Implement empApi subscription for progress events | Task | — | `DONE` | `lwc/aftcTestRunner` |
-| AFTC-E003-T012 | Build progress ring visualization | Task | — | `DONE` | `lwc/aftcProgressRing` |
+| AFTC-E003-T010 | Build Test Runner LWC component | Task |, | `DONE` | `lwc/aftcTestRunner` |
+| AFTC-E003-T011 | Implement empApi subscription for progress events | Task |, | `DONE` | `lwc/aftcTestRunner` |
+| AFTC-E003-T012 | Build progress ring visualization | Task |, | `DONE` | `lwc/aftcProgressRing` |
 
 ### AFTC-E003-F003: Historical Conversation Replay
 
@@ -52,8 +52,8 @@ Execute test suites against Agentforce agents using the Salesforce AI Evaluation
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E003-T013 | Fetch MessagingSession entries for replay | Task | — | `DONE` | `ConversationDataService.cls` |
-| AFTC-E003-T014 | Convert conversation entries to test case format | Task | — | `DONE` | `ConversationDataService.cls` |
+| AFTC-E003-T013 | Fetch MessagingSession entries for replay | Task |, | `DONE` | `ConversationDataService.cls` |
+| AFTC-E003-T014 | Convert conversation entries to test case format | Task |, | `DONE` | `ConversationDataService.cls` |
 
 ---
 

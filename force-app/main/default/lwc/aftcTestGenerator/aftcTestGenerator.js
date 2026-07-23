@@ -118,7 +118,7 @@ export default class AftcTestGenerator extends NavigationMixin(LightningElement)
                     : null;
                 this._stopGenPolling();
                 if (completedSuite) {
-                    this.showToast('Success', `Test generation complete — ${completedSuite.TotalCases__c || 0} cases created in "${completedSuite.Name}".`, 'success');
+                    this.showToast('Success', `Test generation complete, ${completedSuite.TotalCases__c || 0} cases created in "${completedSuite.Name}".`, 'success');
                 }
             }
         } else if (result.error) {
@@ -259,9 +259,9 @@ export default class AftcTestGenerator extends NavigationMixin(LightningElement)
         const current = this.genPollCurrentCases;
         const expected = this.genPollExpectedCases;
         if (current === 0) {
-            return `Generating "${this.genPollSuiteName}" — batch job running (${expected} cases expected)...`;
+            return `Generating "${this.genPollSuiteName}", batch job running (${expected} cases expected)...`;
         }
-        return `Generating "${this.genPollSuiteName}" — ${current}/${expected} cases created (${this.genPollProgress}%)...`;
+        return `Generating "${this.genPollSuiteName}", ${current}/${expected} cases created (${this.genPollProgress}%)...`;
     }
 
     async handleCategoryClick(event) {

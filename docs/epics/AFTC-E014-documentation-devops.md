@@ -21,18 +21,18 @@ Provide comprehensive project documentation (README, architecture guides, deploy
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E014-T001 | Write project README with overview, setup, architecture | Task | — | `TO DO` | — |
-| AFTC-E014-T002 | Document environment setup prerequisites | Task | — | `TO DO` | — |
-| AFTC-E014-T003 | Document Named Credential setup (API keys) | Task | — | `TO DO` | — |
-| AFTC-E014-T004 | Document permission set assignment guide | Task | — | `TO DO` | — |
+| AFTC-E014-T001 | Write project README with overview, setup, architecture | Task |, | `TO DO` |, |
+| AFTC-E014-T002 | Document environment setup prerequisites | Task |, | `TO DO` |, |
+| AFTC-E014-T003 | Document Named Credential setup (API keys) | Task |, | `TO DO` |, |
+| AFTC-E014-T004 | Document permission set assignment guide | Task |, | `TO DO` |, |
 
 #### AFTC-E014-S002: As a developer, I want architecture documentation so I understand the system design
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E014-T005 | Create architecture overview diagram | Task | — | `TO DO` | — |
-| AFTC-E014-T006 | Document data model ERD | Task | — | `TO DO` | — |
-| AFTC-E014-T007 | Document LLM integration patterns | Task | — | `TO DO` | — |
+| AFTC-E014-T005 | Create architecture overview diagram | Task |, | `TO DO` |, |
+| AFTC-E014-T006 | Document data model ERD | Task |, | `TO DO` |, |
+| AFTC-E014-T007 | Document LLM integration patterns | Task |, | `TO DO` |, |
 
 ### AFTC-E014-F002: Operational Documentation
 
@@ -40,10 +40,10 @@ Provide comprehensive project documentation (README, architecture guides, deploy
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E014-T008 | Document agent deployment issues (23 issues) | Task | — | `DONE` | `docs/agent deployment issues.md` |
-| AFTC-E014-T009 | Document visual test service setup & troubleshooting | Task | — | `DONE` | `visual-test-service/README.md`, `TROUBLESHOOTING.md` |
-| AFTC-E014-T010 | Document testing agent team setup | Task | — | `DONE` | `testing-agent-team/README.md` |
-| AFTC-E014-T011 | Document automated process user setup | Task | — | `TO DO` | — |
+| AFTC-E014-T008 | Document agent deployment issues (23 issues) | Task |, | `DONE` | `docs/agent deployment issues.md` |
+| AFTC-E014-T009 | Document visual test service setup & troubleshooting | Task |, | `DONE` | `visual-test-service/README.md`, `TROUBLESHOOTING.md` |
+| AFTC-E014-T010 | Document testing agent team setup | Task |, | `DONE` | `testing-agent-team/README.md` |
+| AFTC-E014-T011 | Document automated process user setup | Task |, | `TO DO` |, |
 
 ### AFTC-E014-F003: JIRA-Style Project Tracking
 
@@ -51,8 +51,8 @@ Provide comprehensive project documentation (README, architecture guides, deploy
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E014-T012 | Create project tracker with epic index | Task | — | `DONE` | `docs/PROJECT_TRACKER.md` |
-| AFTC-E014-T013 | Create detailed epic breakdown documents | Task | — | `DONE` | `docs/epics/AFTC-E001..E014*.md` |
+| AFTC-E014-T012 | Create project tracker with epic index | Task |, | `DONE` | `docs/PROJECT_TRACKER.md` |
+| AFTC-E014-T013 | Create detailed epic breakdown documents | Task |, | `DONE` | `docs/epics/AFTC-E001..E014*.md` |
 
 ### AFTC-E014-F004: CI/CD Pipeline
 
@@ -60,9 +60,9 @@ Provide comprehensive project documentation (README, architecture guides, deploy
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E014-T014 | Create GitHub Actions workflow for Apex test runs | Task | — | `TO DO` | — |
-| AFTC-E014-T015 | Create GitHub Actions workflow for LWC Jest tests | Task | — | `TO DO` | — |
-| AFTC-E014-T016 | Create deployment pipeline (scratch org, sandbox, prod) | Task | — | `TO DO` | — |
+| AFTC-E014-T014 | Create GitHub Actions workflow for Apex test runs | Task |, | `TO DO` |, |
+| AFTC-E014-T015 | Create GitHub Actions workflow for LWC Jest tests | Task |, | `TO DO` |, |
+| AFTC-E014-T016 | Create deployment pipeline (scratch org, sandbox, prod) | Task |, | `TO DO` |, |
 
 ---
 

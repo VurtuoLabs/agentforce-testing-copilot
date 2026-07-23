@@ -84,7 +84,7 @@
 
 ## Release Plan
 
-### v1.0 — Core Testing Platform (Current)
+### v1.0, Core Testing Platform (Current)
 
 > **Status:** `IN PROGRESS` | **Target:** Q1 2026
 
@@ -98,7 +98,7 @@
 | AFTC-E013 | Apex test coverage >= 75% (15/50 classes covered) | `IN PROGRESS` |
 | AFTC-E014 | README, deployment guide, CI/CD | `IN PROGRESS` |
 
-### v1.1 — Advanced Analysis
+### v1.1, Advanced Analysis
 
 > **Status:** `DONE`
 
@@ -108,7 +108,7 @@
 | AFTC-E005 | Failure clustering, root cause analysis | `DONE` |
 | AFTC-E008 | PII detection, field categorization, permission audit | `DONE` |
 
-### v1.2 — Autonomous Operations
+### v1.2, Autonomous Operations
 
 > **Status:** `DONE`
 

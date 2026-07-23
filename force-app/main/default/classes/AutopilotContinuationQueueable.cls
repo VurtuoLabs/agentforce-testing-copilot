@@ -181,7 +181,7 @@ public with sharing class AutopilotContinuationQueueable implements Queueable, D
             if (cr.status != 'success' || cr.compiledArtifact == null) {
                 String compileErrors = cr.errors != null ? JSON.serialize(cr.errors) : cr.rawBody;
 
-                // DML after all callouts — reject rec and reset finding to Open for retry
+                // DML after all callouts, reject rec and reset finding to Open for retry
                 AFTC_Recommendation__c rejectedRec = [
                     SELECT Id, Finding__c FROM AFTC_Recommendation__c WHERE Id = :recs[0].Id LIMIT 1
                 ];
@@ -202,7 +202,7 @@ public with sharing class AutopilotContinuationQueueable implements Queueable, D
                         + 'that failed compilation with these errors:\n' + compileErrors
                         + '\n\nGenerate a syntactically valid script that compiles without errors.';
                     AutopilotPersistenceService.appendLog(sessionId, 'Validation failed',
-                        'Compile errors — retrying (' + totalRejections + '/' + MAX_VALIDATION_RETRIES + '): '
+                        'Compile errors, retrying (' + totalRejections + '/' + MAX_VALIDATION_RETRIES + '): '
                         + compileErrors.left(500));
                     System.enqueueJob(new RecommendQueueable(testRunId, retryContext, session.JudgeProvider__c, 1, true));
                 } else {
@@ -230,7 +230,7 @@ public with sharing class AutopilotContinuationQueueable implements Queueable, D
                 return;
             }
 
-            // All callouts done — now DML
+            // All callouts done, now DML
             Database.update(new AFTC_Recommendation__c(Id = recs[0].Id, Status__c = 'Applied'), AccessLevel.USER_MODE);
             AutopilotPersistenceService.appendLog(sessionId, 'Published',
                 'Version ' + pub.versionName + ' validated, published, and activated');

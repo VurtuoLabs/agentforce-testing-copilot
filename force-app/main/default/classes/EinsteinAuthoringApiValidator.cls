@@ -1,7 +1,7 @@
 /**
  * Validates the Einstein AI Agent Authoring API v1.1 endpoints.
  *
- * Simplest usage (Named User JWT — no ECA needed):
+ * Simplest usage (Named User JWT, no ECA needed):
  *   EinsteinAuthoringApiValidator.run();
  *
  * With ECA credentials (requires AgentApiEnhancedAuthoring perm set):
@@ -52,7 +52,7 @@ public with sharing class EinsteinAuthoringApiValidator {
      */
     public static List<StepResult> run(ValidationConfig cfg) {
         List<StepResult> results = new List<StepResult>();
-        log('Einstein AI Agent Authoring API v1.1 — Validation Suite');
+        log('Einstein AI Agent Authoring API v1.1, Validation Suite');
         log(DIVIDER);
 
         Boolean useNamedUser = String.isBlank(cfg.consumerKey);
@@ -108,7 +108,7 @@ public with sharing class EinsteinAuthoringApiValidator {
         results.add(compileStep);
         logStep(compileStep);
 
-        // ── Step 3: Create Agent (optional — skipped by default) ────────────
+        // ── Step 3: Create Agent (optional, skipped by default) ────────────
 
         StepResult createStep = new StepResult('3. Create Agent');
         if (cfg.skipCreate == true) {
@@ -214,7 +214,7 @@ public with sharing class EinsteinAuthoringApiValidator {
                     planStep.detail = 'type=' + plr.planType + ', intent=' + plr.intent + ', topic=' + plr.topic;
                 } else if (plr.statusCode == 404) {
                     planStep.passed = true;
-                    planStep.detail = 'No plan available (404) — expected for simulation mode';
+                    planStep.detail = 'No plan available (404), expected for simulation mode';
                 } else {
                     planStep.detail = 'HTTP ' + plr.statusCode + ': ' + truncate(plr.rawBody, 500);
                 }
@@ -269,7 +269,7 @@ public with sharing class EinsteinAuthoringApiValidator {
     }
 
     /**
-     * Validates compile endpoint only — useful for iterating on script syntax.
+     * Validates compile endpoint only, useful for iterating on script syntax.
      */
     public static StepResult validateCompile(ValidationConfig cfg, String agentScript) {
         StepResult step = new StepResult('Compile AgentScript');

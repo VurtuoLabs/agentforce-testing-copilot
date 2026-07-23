@@ -568,7 +568,7 @@ instructions:->
 - `@topic.<name>` - Reference a topic by name
 - `@variables.<name>` - Reference a variable
 - `@outputs.<name>` - Reference action output (in post-action context)
-- `@inputs.<name>` - Reference action input (procedure context only — see warning below)
+- `@inputs.<name>` - Reference action input (procedure context only, see warning below)
 - `@utils.<utility>` - Reference utility function (escalate, transition to, setVariables)
 
 ---
@@ -772,7 +772,7 @@ Before finalizing an Agent Script, verify:
 
 8. **Referencing actions by bare name instead of `@actions.`:**
 
-    Always use `@actions.action_name` when referencing actions — in `run` statements, template expressions `{!...}`, and instruction text. Never use the bare action name.
+    Always use `@actions.action_name` when referencing actions, in `run` statements, template expressions `{!...}`, and instruction text. Never use the bare action name.
 
     ```agentscript
     # WRONG - bare action name in run statement

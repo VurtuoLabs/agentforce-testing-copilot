@@ -21,7 +21,7 @@
         <template if:true={isSyncPolling}>
             <div class="sync-banner">
                 <lightning-spinner alternative-text="Background sync" size="small"></lightning-spinner>
-                <span>Background sync in progress — retrieving agent script via Metadata API. This page will auto-update when complete.</span>
+                <span>Background sync in progress, retrieving agent script via Metadata API. This page will auto-update when complete.</span>
             </div>
         </template>
 
@@ -155,7 +155,7 @@
                         <lightning-textarea label="Additional Instructions" value={additionalInstructions}
                             placeholder="e.g. Focus on order cancellation flows, include timeout scenarios, test multilingual support"
                             onchange={handleAdditionalInstructionsChange} class="slds-m-top_small"
-                            field-level-help="Optional. Custom guidance to improve test quality—focus areas, edge cases, or constraints."></lightning-textarea>
+                            field-level-help="Optional. Custom guidance to improve test quality, focus areas, edge cases, or constraints."></lightning-textarea>
                         <div class="slds-m-top_small">
                             <lightning-input type="checkbox" label="Enable Multi-Turn Conversations"
                                 checked={multiTurnEnabled} onchange={handleMultiTurnToggle}

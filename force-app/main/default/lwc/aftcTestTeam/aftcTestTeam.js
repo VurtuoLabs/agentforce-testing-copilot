@@ -337,13 +337,13 @@ export default class AftcTestTeam extends LightningElement {
                 ? `${hrs}h ${mins % 60}m`
                 : mins > 0 ? `${mins}m ${secs % 60}s` : `${secs}s`;
             this.pastRunDetails = {
-                status: details.status || '—',
-                finalPassRate: details.finalPassRate != null ? details.finalPassRate : '—',
+                status: details.status || ', ',
+                finalPassRate: details.finalPassRate != null ? details.finalPassRate : ', ',
                 totalIterations: details.totalIterations != null ? details.totalIterations : 0,
-                maxIterations: details.maxIterations != null ? details.maxIterations : '—',
+                maxIterations: details.maxIterations != null ? details.maxIterations : ', ',
                 durationFormatted,
-                startedAt: details.startedAt || '—',
-                completedAt: details.completedAt || '—',
+                startedAt: details.startedAt || ', ',
+                completedAt: details.completedAt || ', ',
                 errorMessage: details.errorMessage || '',
                 iterations: (details.iterations || []).map((it, idx) => ({
                     ...it,

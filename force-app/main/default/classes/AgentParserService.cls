@@ -91,7 +91,7 @@ public with sharing class AgentParserService {
         );
 
         // Only create Sync snapshot when we have script content. When empty, Metadata API path
-        // will create Metadata_API_Sync snapshot on success—avoid creating an empty snapshot.
+        // will create Metadata_API_Sync snapshot on success, avoid creating an empty snapshot.
         if (String.isNotBlank(scriptContent)) {
             createScriptSnapshot(agent.Id, scriptContent, 'Sync');
         }

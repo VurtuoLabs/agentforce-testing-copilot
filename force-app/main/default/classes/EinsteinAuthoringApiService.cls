@@ -1,8 +1,8 @@
 /**
  * Service class for Einstein AI Agent Authoring API v1.1.
  * Supports two auth flows:
- *   1. Named User JWT (default) — same as SF CLI. Uses /agentforce/bootstrap/nameduser.
- *   2. ECA client_credentials — requires AgentApiEnhancedAuthoring permission set.
+ *   1. Named User JWT (default), same as SF CLI. Uses /agentforce/bootstrap/nameduser.
+ *   2. ECA client_credentials, requires AgentApiEnhancedAuthoring permission set.
  *
  * Base URL: https://api.salesforce.com/einstein/ai-agent/v1.1/
  * Endpoint fallback: api.salesforce.com → test.api.salesforce.com → dev.api.salesforce.com
@@ -39,7 +39,7 @@ public with sharing class EinsteinAuthoringApiService {
 
     /**
      * Primary auth: Named User JWT via /agentforce/bootstrap/nameduser.
-     * Uses the current user's session — same mechanism as the SF CLI.
+     * Uses the current user's session, same mechanism as the SF CLI.
      * No ECA or client_credentials needed.
      */
     public static EinsteinAuthoringApiService authenticateAsNamedUser() {
@@ -381,7 +381,7 @@ public with sharing class EinsteinAuthoringApiService {
     }
 
     /**
-     * Tries api.salesforce.com first, then test. and dev. on 404 — same as CLI.
+     * Tries api.salesforce.com first, then test. and dev. on 404, same as CLI.
      */
     private HttpResponse doRequestWithFallback(String method, String path, String body) {
         List<String> endpoints = apiBaseUrl.contains('api.salesforce.com')

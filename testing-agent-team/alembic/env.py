@@ -1,4 +1,4 @@
-"""Alembic environment — reads DATABASE_URL from app config."""
+"""Alembic environment, reads DATABASE_URL from app config."""
 
 import os
 import sys
@@ -10,7 +10,7 @@ from alembic import context
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from app.database import Base
-from app import models  # noqa: F401 — ensure all models are imported
+from app import models  # noqa: F401, ensure all models are imported
 
 config = context.config
 

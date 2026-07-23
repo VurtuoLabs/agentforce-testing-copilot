@@ -2,11 +2,11 @@
 
 ## Overview
 
-The AFTC Visual Test Service is a standalone Node.js/Express/Playwright microservice that runs headless-browser conversations against live Agentforce agent channels — Messaging for Web, Experience Cloud, Copilot sidebar, and generic chat widgets — and reports pass/fail results back to Salesforce. It exists because the Salesforce platform itself cannot drive a real browser: everything that needs actual DOM rendering, widget bootstrapping, and visual/behavioral verification of an embedded chat channel has to happen outside the org.
+The AFTC Visual Test Service is a standalone Node.js/Express/Playwright microservice that runs headless-browser conversations against live Agentforce agent channels, Messaging for Web, Experience Cloud, Copilot sidebar, and generic chat widgets, and reports pass/fail results back to Salesforce. It exists because the Salesforce platform itself cannot drive a real browser: everything that needs actual DOM rendering, widget bootstrapping, and visual/behavioral verification of an embedded chat channel has to happen outside the org.
 
 It is used by two callers in this repository:
 - **`force-app/` (root Salesforce DX package)** invokes it over HTTP via the `AFTC_Visual_Test_Service` Named Credential, whose endpoint is set to this service's deployed URL, and whose Heroku URL is also mirrored in the `AFTC_Config__mdt` `Visual_Test_Service` custom metadata record (used to build "View Results" links in the in-org dashboard).
-- **`testing-agent-team` / `testing-agent-team-local`** reuse the *same* Node/Playwright approach for their own optional visual test mode, but do so by spawning `playwright_runner`'s `run-cli.js` as a local subprocess — they do not call this HTTP service.
+- **`testing-agent-team` / `testing-agent-team-local`** reuse the *same* Node/Playwright approach for their own optional visual test mode, but do so by spawning `playwright_runner`'s `run-cli.js` as a local subprocess, they do not call this HTTP service.
 
 Who it's for: Salesforce teams running AFTC who need visual/functional verification of an agent's actual chat UI (not just raw Agent API request/response pairs).
 
@@ -92,7 +92,7 @@ cd visual-test-service
 heroku login
 heroku create aftc-visual-test-service
 
-# Buildpacks — Playwright must run before Node.js
+# Buildpacks, Playwright must run before Node.js
 heroku buildpacks:add -i 1 https://github.com/playwright-community/heroku-playwright-buildpack
 heroku buildpacks:add heroku/nodejs
 
@@ -125,7 +125,7 @@ sf project deploy start --source-dir force-app/main/default/connectedApps
 ```
 Before deploying, edit `AFTC_Visual_Test_Service.connectedApp-meta.xml` and set `oauthClientCredentialUser` to your integration user's username. That user needs **API Only** permission and access to the REST endpoint that receives test results. After deploying, copy the Consumer Key/Secret into the Heroku config vars `SF_CLIENT_ID`/`SF_CLIENT_SECRET`.
 
-**Developer Edition orgs:** Client Credentials flow is not supported there — use the Username-Password fallback (`SF_USERNAME`/`SF_PASSWORD`, see Troubleshooting).
+**Developer Edition orgs:** Client Credentials flow is not supported there, use the Username-Password fallback (`SF_USERNAME`/`SF_PASSWORD`, see Troubleshooting).
 
 ### Post-deployment wiring back to Salesforce
 
@@ -141,14 +141,14 @@ Environment variables, from `.env.example`:
 | Variable | Purpose |
 |---|---|
 | `PORT` | Port the Express server listens on (defaults to `3000` in `.env.example`; Heroku overrides via its own `PORT`) |
-| `API_KEY` | Shared secret Salesforce must send to authenticate inbound requests to this service — `<your-api-key-for-authenticating-requests-from-salesforce>` |
+| `API_KEY` | Shared secret Salesforce must send to authenticate inbound requests to this service, `<your-api-key-for-authenticating-requests-from-salesforce>` |
 | `SF_LOGIN_URL` | Salesforce login/My Domain URL used for OAuth (`https://login.salesforce.com` prod, `https://test.salesforce.com` sandbox, or a My Domain URL) |
-| `SF_CLIENT_ID` | Connected App Consumer Key — `<your-connected-app-client-id>` |
-| `SF_CLIENT_SECRET` | Connected App Consumer Secret — `<your-connected-app-client-secret>` |
+| `SF_CLIENT_ID` | Connected App Consumer Key, `<your-connected-app-client-id>` |
+| `SF_CLIENT_SECRET` | Connected App Consumer Secret, `<your-connected-app-client-secret>` |
 | `SF_USERNAME` | (Optional, fallback) Integration user username, for Username-Password OAuth flow on orgs where Client Credentials isn't supported |
 | `SF_PASSWORD` | (Optional, fallback) Integration user password; append the security token if the org enforces IP restrictions |
 
-Never commit real values for any of the above — only `.env.example` with placeholders should be checked in.
+Never commit real values for any of the above, only `.env.example` with placeholders should be checked in.
 
 ## Usage
 
@@ -167,10 +167,10 @@ https://your-app.herokuapp.com/api/visual-run/{runId}/results
 For machine-readable output, send `Accept: application/json` on the same URL.
 
 Standalone debugging scripts included in this service:
-- `debug-playwright.js` — sanity-check a raw Playwright browser launch
-- `run-single-test.js` — run one visual test case outside the full server flow
-- `test-local.js` — local end-to-end smoke test
-- `scripts/test-salesforce-auth.js` — verify Salesforce OAuth credentials in isolation:
+- `debug-playwright.js`, sanity-check a raw Playwright browser launch
+- `run-single-test.js`, run one visual test case outside the full server flow
+- `test-local.js`, local end-to-end smoke test
+- `scripts/test-salesforce-auth.js`, verify Salesforce OAuth credentials in isolation:
   ```bash
   SF_CLIENT_ID=<id> SF_CLIENT_SECRET=<secret> node scripts/test-salesforce-auth.js
   ```
@@ -204,7 +204,7 @@ visual-test-service/
 
 ## Testing
 
-No automated test suite is present in this service (no `test` script beyond the debug/smoke scripts listed under Usage, and no `*.test.js`/Jest/Mocha configuration in `package.json`). `test-local.js` and `run-single-test.js` are manual smoke-test scripts, not an automated suite — run them by hand with `node test-local.js` / `node run-single-test.js` after setting the required env vars.
+No automated test suite is present in this service (no `test` script beyond the debug/smoke scripts listed under Usage, and no `*.test.js`/Jest/Mocha configuration in `package.json`). `test-local.js` and `run-single-test.js` are manual smoke-test scripts, not an automated suite, run them by hand with `node test-local.js` / `node run-single-test.js` after setting the required env vars.
 
 ## Deployment
 
@@ -212,7 +212,7 @@ Deployment is to Heroku, as detailed under Installation / Setup above. Key point
 - Buildpack order matters: the Playwright community buildpack must be added before `heroku/nodejs` so Chromium/system libraries are available before `npm install` runs.
 - `PLAYWRIGHT_BUILDPACK_BROWSERS=chromium` is recommended to reduce slug size (skip Firefox/WebKit).
 - `app.json` documents the expected buildpacks/config for one-click-style Heroku deploys.
-- There is no CI/CD pipeline configured in this repository for this service — deploys are manual (`deploy.sh` or direct `git push heroku main`).
+- There is no CI/CD pipeline configured in this repository for this service, deploys are manual (`deploy.sh` or direct `git push heroku main`).
 
 ## Troubleshooting
 
@@ -220,11 +220,11 @@ See `TROUBLESHOOTING.md` in this directory for the full guide. Key points:
 
 - **Push vs. poll**: results push to Salesforce automatically when OAuth is configured; otherwise Salesforce polls `/results` every 10 seconds.
 - **`invalid_grant: request not supported on this domain`**: Client Credentials flow is not supported in Developer Edition orgs (only Enterprise Edition+ or sandboxes). Fix by enabling Client Credentials Flow on the Connected App (App Manager → Edit → API (Enable OAuth Settings) → Enable Client Credentials Flow), then setting a "Run As" user with API Only permission under Manage → Edit Policies. Alternatively, use the Username-Password fallback (`SF_USERNAME`/`SF_PASSWORD`).
-- **Verify OAuth locally**: `SF_CLIENT_ID=... SF_CLIENT_SECRET=... node scripts/test-salesforce-auth.js` — look for `SUCCESS! Access token obtained.`
+- **Verify OAuth locally**: `SF_CLIENT_ID=... SF_CLIENT_SECRET=... node scripts/test-salesforce-auth.js`, look for `SUCCESS! Access token obtained.`
 - **Login URL**: use `https://login.salesforce.com` for production, `https://test.salesforce.com` for sandboxes, or the org's My Domain URL.
 - **Viewing Heroku logs**: `heroku logs --tail -a <app-name>` (streaming), `heroku logs -n 500 -a <app-name>` (recent), `--source app` to exclude router/buildpack noise, or grep for `error`.
 - **What to look for in logs**: `401 Unauthorized` → API key mismatch between `API_KEY` config var and the Named Credential; OAuth errors → see Client Credentials section; Playwright/browser errors → check buildpack config and `PLAYWRIGHT_BUILDPACK_BROWSERS`; `Unhandled error:` → full stack trace from the Express error handler.
-- **Security**: rotate Consumer Key/Secret if ever shared insecurely — Setup → App Manager → [Your App] → Manage → Regenerate Consumer Secret, then `heroku config:set SF_CLIENT_SECRET=<new-secret>`.
+- **Security**: rotate Consumer Key/Secret if ever shared insecurely, Setup → App Manager → [Your App] → Manage → Regenerate Consumer Secret, then `heroku config:set SF_CLIENT_SECRET=<new-secret>`.
 
 ## Contributing
 
@@ -232,4 +232,4 @@ This is an internal service. Keep changes small and verifiable: run the manual s
 
 ## License
 
-MIT License — see [../LICENSE](../LICENSE) (covers the whole Agentforce Testing Copilot repo, including this service).
+MIT License, see [../LICENSE](../LICENSE) (covers the whole Agentforce Testing Copilot repo, including this service).

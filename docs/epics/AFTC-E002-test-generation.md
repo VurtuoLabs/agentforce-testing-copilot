@@ -40,19 +40,19 @@ Automatically generate test cases across 12 security and quality categories usin
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E002-T001 | Build LLM prompt templates for 12 test categories | Task | — | `DONE` | `TestGenerationService.cls` |
-| AFTC-E002-T002 | Implement test case parsing from LLM responses | Task | — | `DONE` | `TestGenerationService.cls` |
-| AFTC-E002-T003 | Create AFTC_Test_Case__c records with expected outcomes | Task | — | `DONE` | `TestGenerationService.cls` |
-| AFTC-E002-T004 | Support multi-turn test step generation | Task | — | `DONE` | `TestGenerationService.cls` |
-| AFTC-E002-T005 | Build batch processor for bulk generation | Task | — | `DONE` | `TestGenBatch.cls` |
+| AFTC-E002-T001 | Build LLM prompt templates for 12 test categories | Task |, | `DONE` | `TestGenerationService.cls` |
+| AFTC-E002-T002 | Implement test case parsing from LLM responses | Task |, | `DONE` | `TestGenerationService.cls` |
+| AFTC-E002-T003 | Create AFTC_Test_Case__c records with expected outcomes | Task |, | `DONE` | `TestGenerationService.cls` |
+| AFTC-E002-T004 | Support multi-turn test step generation | Task |, | `DONE` | `TestGenerationService.cls` |
+| AFTC-E002-T005 | Build batch processor for bulk generation | Task |, | `DONE` | `TestGenBatch.cls` |
 
 #### AFTC-E002-S002: As a tester, I want a UI to select categories and trigger generation so I control what gets tested
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E002-T006 | Build Test Generator LWC component | Task | — | `DONE` | `lwc/aftcTestGenerator` |
-| AFTC-E002-T007 | Implement category selection with multi-select | Task | — | `DONE` | `lwc/aftcTestGenerator` |
-| AFTC-E002-T008 | Wire to AftcController.generateTests | Task | — | `DONE` | `AftcController.cls` |
+| AFTC-E002-T006 | Build Test Generator LWC component | Task |, | `DONE` | `lwc/aftcTestGenerator` |
+| AFTC-E002-T007 | Implement category selection with multi-select | Task |, | `DONE` | `lwc/aftcTestGenerator` |
+| AFTC-E002-T008 | Wire to AftcController.generateTests | Task |, | `DONE` | `AftcController.cls` |
 
 ### AFTC-E002-F002: Test Suite Management
 
@@ -60,8 +60,8 @@ Automatically generate test cases across 12 security and quality categories usin
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E002-T009 | Create test suite association logic | Task | — | `DONE` | `AftcController.cls` |
-| AFTC-E002-T010 | Support multi-turn test steps (AFTC_Test_Step__c) | Task | — | `DONE` | `TestGenerationService.cls` |
+| AFTC-E002-T009 | Create test suite association logic | Task |, | `DONE` | `AftcController.cls` |
+| AFTC-E002-T010 | Support multi-turn test steps (AFTC_Test_Step__c) | Task |, | `DONE` | `TestGenerationService.cls` |
 
 ---
 

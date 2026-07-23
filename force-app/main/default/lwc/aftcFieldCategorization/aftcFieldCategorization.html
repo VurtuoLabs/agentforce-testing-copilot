@@ -136,7 +136,7 @@
                                                         <span class={row.suggestedSensitivityClass}>{row.suggestion.suggestedSensitivity}</span>
                                                     </template>
                                                     <template if:false={row.suggestion}>
-                                                        <span class="compliance-none">—</span>
+                                                        <span class="compliance-none">, </span>
                                                     </template>
                                                 </td>
                                                 <td>
@@ -146,7 +146,7 @@
                                                         </template>
                                                     </template>
                                                     <template if:false={row.suggestedComplianceTags.length}>
-                                                        <span class="compliance-none">—</span>
+                                                        <span class="compliance-none">, </span>
                                                     </template>
                                                 </td>
                                                 <td class="reasoning-cell">{row.reasoningText}</td>
@@ -215,7 +215,7 @@
                         <lightning-icon icon-name="utility:shield" size="large"></lightning-icon>
                         <h2>Field Categorization Analysis</h2>
                         <p>Analyze Data Sensitivity Level and Compliance Categorization (PII, HIPAA, GDPR, PCI, COPPA, CCPA) for fields involved in the agent's actions.</p>
-                        <p class="empty-hint">Click "Run Analysis" to scan objects from flow-based actions and their field metadata. Results are saved and linked to the agent—they load automatically on future visits.</p>
+                        <p class="empty-hint">Click "Run Analysis" to scan objects from flow-based actions and their field metadata. Results are saved and linked to the agent, they load automatically on future visits.</p>
                     </div>
                 </div>
             </template>

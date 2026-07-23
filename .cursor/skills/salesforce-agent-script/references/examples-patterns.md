@@ -1,4 +1,4 @@
-# Agent Script Examples — Patterns
+# Agent Script Examples, Patterns
 
 Navigation, workflow, and safety pattern examples from [agent-script-recipes](https://github.com/trailheadapps/agent-script-recipes).
 

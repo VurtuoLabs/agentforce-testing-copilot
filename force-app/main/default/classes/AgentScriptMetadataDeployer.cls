@@ -30,7 +30,7 @@ public with sharing class AgentScriptMetadataDeployer {
     /**
      * Deploys AiAuthoringBundle. When ensureCommit is true and no usable target exists,
      * runs Phase 1 (create BotVersion) so Phase 2 can deploy WITH target to commit the version.
-     * When ensureCommit is false, deploys without target if none found (draft only — used by Apply Fix).
+     * When ensureCommit is false, deploys without target if none found (draft only, used by Apply Fix).
      */
     public static DeployStartResult deployAgentScript(String bundleName, String agentScriptContent, String agentApiName, Boolean ensureCommit) {
         DeployStartResult result = new DeployStartResult();
@@ -79,7 +79,7 @@ public with sharing class AgentScriptMetadataDeployer {
 
     /**
      * Phase 1: Deploys a new BotVersion (draft). BotVersion cannot be deployed alone; parent Bot metadata must be included.
-     * Extracts entryDialog from existing BotVersion before stripping — it's a required field on BotVersion.
+     * Extracts entryDialog from existing BotVersion before stripping, it's a required field on BotVersion.
      */
     private static String deployBotVersionOnly(String agentApiName, String nextVersionName) {
         String rawBotXml = retrieveBotMetadataRaw(agentApiName);
@@ -201,7 +201,7 @@ public with sharing class AgentScriptMetadataDeployer {
     /**
      * Fallback when Metadata API retrieve does not return Bot (e.g. Agentforce agents).
      * Builds minimal Bot metadata from BotDefinition record for deploy.
-     * Includes <type>InternalCopilot</type> — Agentforce default; omitting type triggers "BotType can't be updated".
+     * Includes <type>InternalCopilot</type>, Agentforce default; omitting type triggers "BotType can't be updated".
      */
     private static String buildMinimalBotMetadataFromBotDefinition(String agentApiName) {
         if (String.isBlank(agentApiName) || Test.isRunningTest()) {
@@ -219,7 +219,7 @@ public with sharing class AgentScriptMetadataDeployer {
             }
             BotDefinition b = bots[0];
             String botDesc = String.isNotBlank(b.Description) ? escapeXml(b.Description) : '';
-            // localMlDomain is invalid for Agentforce bots — "invalid at this location in type Bot".
+            // localMlDomain is invalid for Agentforce bots, "invalid at this location in type Bot".
             // type must match org; InternalCopilot is Agentforce default.
             return '<?xml version="1.0" encoding="UTF-8"?>' +
                 '<Bot xmlns="http://soap.sforce.com/2006/04/metadata">' +
@@ -244,7 +244,7 @@ public with sharing class AgentScriptMetadataDeployer {
 
     /**
      * Extracts entryDialog value from existing botVersions in retrieved Bot XML.
-     * entryDialog is a required field on BotVersion — deploy fails without it.
+     * entryDialog is a required field on BotVersion, deploy fails without it.
      * Returns the first entryDialog found, or 'Main_Menu' as fallback.
      */
     private static String extractEntryDialogFromBotXml(String botXml) {
@@ -322,7 +322,7 @@ public with sharing class AgentScriptMetadataDeployer {
 
     /**
      * Phase 1 deploy: Create new BotVersion by embedding it in the Bot XML.
-     * The Metadata API "not found in zipped directory" error occurs when BotVersion is a separate file —
+     * The Metadata API "not found in zipped directory" error occurs when BotVersion is a separate file, 
      * the API expects new versions to be added as child elements of the parent Bot.
      */
     private static Blob buildDeployZipBotVersionOnly(String agentApiName, String nextVersionName, String entryDialog, String botMetadataXml) {
@@ -357,7 +357,7 @@ public with sharing class AgentScriptMetadataDeployer {
 
     /**
      * Deploys zip via Metadata API.
-     * autoUpdatePackage is always false — setting it to true causes the API to
+     * autoUpdatePackage is always false, setting it to true causes the API to
      * auto-include ALL existing BotVersions (including Active ones), which triggers
      * "Can't edit an active bot version" errors. File paths in the zip must use
      * standard MDAPI format (.bot, .botVersion) so they map correctly to package.xml.

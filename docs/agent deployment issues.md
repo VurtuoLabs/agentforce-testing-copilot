@@ -7,7 +7,7 @@ This document lists issues encountered during Agentforce agent deployment via Me
 ## 1. Invalid BotType: 'Agent' is not a valid value for the enum 'BotType'
 
 - **Cause:** Bot metadata used `<type>Agent</type>`.
-- **Detail:** The Metadata API BotType enum doesn't include "Agent" — it's for Einstein Bots. Agentforce agents use types like `InternalCopilot`.
+- **Detail:** The Metadata API BotType enum doesn't include "Agent", it's for Einstein Bots. Agentforce agents use types like `InternalCopilot`.
 - **Fix:** Remove `<type>Agent</type>` from the generated Bot XML.
 
 ---
@@ -24,7 +24,7 @@ This document lists issues encountered during Agentforce agent deployment via Me
 
 - **Cause:** Metadata API retrieve returns full Bot XML including `<botVersions>` with v1 (Active).
 - **Detail:** Deploying that XML causes the API to process v1 and triggers "Can't edit an active bot version".
-- **Fix:** For Phase 1, use `buildMinimalBotMetadataFromBotDefinition` instead of retrieved Bot XML — minimal Bot has no botVersions.
+- **Fix:** For Phase 1, use `buildMinimalBotMetadataFromBotDefinition` instead of retrieved Bot XML, minimal Bot has no botVersions.
 
 ---
 
@@ -80,7 +80,7 @@ This document lists issues encountered during Agentforce agent deployment via Me
 
 - **Error:** `An object 'pronto_sales_assistant_marcos.v2' of type BotVersion was named in package.xml, but was not found in zipped directory`
 - **Cause:** The Metadata API does not find a separate BotVersion file regardless of path (flat, nested, botVersions subfolder, or -meta.xml). Multiple path attempts failed consistently.
-- **Fix:** Embed the new BotVersion in the parent Bot XML as a child `<botVersions>` element. Deploy only the Bot (no BotVersion in package.xml, no separate .botVersion file). The zip contains: `package.xml` (Bot only) + `bots/{BotName}.bot` (Bot XML with `<botVersions><fullName>v2</fullName></botVersions>`). Do NOT include `<PlannerId>` — see issue #11.
+- **Fix:** Embed the new BotVersion in the parent Bot XML as a child `<botVersions>` element. Deploy only the Bot (no BotVersion in package.xml, no separate .botVersion file). The zip contains: `package.xml` (Bot only) + `bots/{BotName}.bot` (Bot XML with `<botVersions><fullName>v2</fullName></botVersions>`). Do NOT include `<PlannerId>`, see issue #11.
 
 ---
 
@@ -96,7 +96,7 @@ This document lists issues encountered during Agentforce agent deployment via Me
 ## 12. Required field is missing: entryDialog
 
 - **Error:** `Required field is missing: entryDialog` on Bot deploy containing embedded `<botVersions>`.
-- **Cause:** The `<botVersions>` fragment only contained `<fullName>vN</fullName>` — `entryDialog` is a required field on the `BotVersion` metadata type.
+- **Cause:** The `<botVersions>` fragment only contained `<fullName>vN</fullName>`, `entryDialog` is a required field on the `BotVersion` metadata type.
 - **Detail:** Even when embedding a BotVersion inside the parent Bot XML, all required BotVersion fields must be present. `entryDialog` specifies the entry-point dialog for the version.
 - **Fix:** Extract `entryDialog` from the existing BotVersion (via Metadata API retrieve of the Bot, before stripping `<botVersions>`). Include it in the new version fragment: `<botVersions><fullName>vN</fullName><entryDialog>...</entryDialog></botVersions>`. Fallback to `Main_Menu` if retrieve returns empty.
 
@@ -105,9 +105,9 @@ This document lists issues encountered during Agentforce agent deployment via Me
 ## 13. Invalid entry dialog on new BotVersion
 
 - **Error:** `Invalid entry dialog: Welcome.` on Bot deploy with embedded `<botVersions>`.
-- **Cause:** The `<entryDialog>Welcome</entryDialog>` was extracted from the existing v1 BotVersion, but the new v2 has no dialog definitions — `Welcome` doesn't exist in the new version.
+- **Cause:** The `<entryDialog>Welcome</entryDialog>` was extracted from the existing v1 BotVersion, but the new v2 has no dialog definitions, `Welcome` doesn't exist in the new version.
 - **Detail:** Creating BotVersions via Metadata API is fundamentally incompatible with Agentforce (InternalCopilot) agents. BotVersion requires `entryDialog` pointing to an existing `BotDialog`, but new versions have no dialogs. Dialog/planner structures are set up internally by Salesforce when versions are created through the Agentforce Builder or AFDX CLI.
-- **Fix:** Abandoned Phase 1 (BotVersion creation via Metadata API) entirely. When no draft exists, deploy AiAuthoringBundle WITHOUT a `<target>` — this saves the agent script as a draft. New versions must be committed via the Agentforce Builder UI or AFDX CLI `publish` command. **Important:** Use the EXISTING bundle name from `getTargetBundleNameForDeploy` — do NOT invent a new name (e.g. `agent_v2`). A new bundle name creates a new agent instead of updating the existing one.
+- **Fix:** Abandoned Phase 1 (BotVersion creation via Metadata API) entirely. When no draft exists, deploy AiAuthoringBundle WITHOUT a `<target>`, this saves the agent script as a draft. New versions must be committed via the Agentforce Builder UI or AFDX CLI `publish` command. **Important:** Use the EXISTING bundle name from `getTargetBundleNameForDeploy`, do NOT invent a new name (e.g. `agent_v2`). A new bundle name creates a new agent instead of updating the existing one.
 
 ---
 
@@ -130,7 +130,7 @@ This document lists issues encountered during Agentforce agent deployment via Me
 ## 16. UNKNOWN_EXCEPTION on AiAuthoringBundle deploy
 
 - **Error:** `UNKNOWN_EXCEPTION` returned by Metadata API when deploying AiAuthoringBundle.
-- **Cause:** The bundle name (e.g. `HelloWorld`) may collide with existing metadata. The exact trigger is opaque — Salesforce returns a generic error.
+- **Cause:** The bundle name (e.g. `HelloWorld`) may collide with existing metadata. The exact trigger is opaque, Salesforce returns a generic error.
 - **Detail:** Seen intermittently; the same deploy may succeed with a different bundle name suffix.
 - **Fix:** Retry with the next bundle name variant (e.g. `HelloWorld` → `HelloWorld_v1`). `AgentScriptDeployPollQueueable` detects `UNKNOWN_EXCEPTION` in the error message and calls `AgentScriptDeployService.retryDeployWithBundleIndex` with an incremented index.
 
@@ -141,16 +141,16 @@ This document lists issues encountered during Agentforce agent deployment via Me
 - **Error:** `bundle version is published` when deploying AiAuthoringBundle with a target pointing to a committed/published version.
 - **Cause:** The target `{Bot}.{BotVersion}` references a version that has already been committed or published (activated). Only Draft versions accept AiAuthoringBundle deploys.
 - **Detail:** Agent version lifecycle: **Draft → Committed → Published**. `BotVersion.Status` alone cannot distinguish Draft from Committed (both show as non-Active). A version that was committed via Agentforce Builder or AFDX CLI is locked.
-- **Fix:** Same retry logic as issue #16 — `AgentScriptDeployPollQueueable` treats this as retryable and tries the next bundle index. The general strategy in `getTargetForBundle` now returns `null` for ambiguous non-Active versions, triggering Phase 1 to create a guaranteed fresh Draft.
+- **Fix:** Same retry logic as issue #16, `AgentScriptDeployPollQueueable` treats this as retryable and tries the next bundle index. The general strategy in `getTargetForBundle` now returns `null` for ambiguous non-Active versions, triggering Phase 1 to create a guaranteed fresh Draft.
 
 ---
 
-## 18. Deploying without target leaves draft only — activation finds old committed version
+## 18. Deploying without target leaves draft only, activation finds old committed version
 
 - **Error:** After deploy without `<target>` in bundle-meta.xml, activation picks up an old committed version instead of the newly deployed draft.
 - **Cause:** When `<target>` is omitted, the AiAuthoringBundle deploy saves content as a draft but does NOT create or update a BotVersion. The activation query (`Status != 'Active' ORDER BY CreatedDate DESC`) then finds a stale committed version.
 - **Detail:** This is the core difference between `ensureCommit=true` and `ensureCommit=false` in `AgentScriptMetadataDeployer`:
-  - `ensureCommit=false` (Apply Fix UI): Deploys without target if no usable draft exists. Creates draft only — the user must commit/publish via Agentforce Builder.
+  - `ensureCommit=false` (Apply Fix UI): Deploys without target if no usable draft exists. Creates draft only, the user must commit/publish via Agentforce Builder.
   - `ensureCommit=true` (Autopilot loop): Runs Phase 1 (create BotVersion) + Phase 2 (deploy WITH target) so the version is committed and can be activated for the next test iteration.
 - **Fix:** For automated flows (agent test team, autopilot), always use `ensureCommit=true` or the two-phase deploy pattern to ensure a committable version exists before activation.
 
@@ -188,7 +188,7 @@ The autonomous testing agent team (`testing-agent-team/`) implements the same tw
 
 2. **Lead Orchestrator** (`agents/lead.py`): State machine phase order: context_fetch → generate → execute → judge → fix → gate → **deploy** → retest. On deploy failure, sets `iteration.phase = "deploy_failed"` and continues to next iteration. On success, calls `context_agent.refresh_after_deploy()` to refresh the script snapshot.
 
-3. **Activation** (`salesforce/metadata_api.py:activate_latest_version`): Queries latest non-Active BotVersion, POSTs to Connect API. Returns `False` (no exception) if no draft found or agent is already active — the mission continues.
+3. **Activation** (`salesforce/metadata_api.py:activate_latest_version`): Queries latest non-Active BotVersion, POSTs to Connect API. Returns `False` (no exception) if no draft found or agent is already active, the mission continues.
 
 4. **Bundle Name Resolution**: `deploy_bot._bot_name_from_bundle` extracts bot name from bundle (e.g. `agent_v1` → `agent`). Must match the actual BotDefinition DeveloperName or the deploy targets the wrong agent.
 
@@ -241,10 +241,10 @@ Replace the fragile two-phase Metadata API deploy with the Einstein AI Agent API
 
 | Test | Endpoint | Auth | Result |
 |------|----------|------|--------|
-| api.salesforce.com + session token | `POST /einstein/ai-agent/v1.1/authoring/scripts` | Bearer (VF page session) | **404** — endpoint not found |
-| test.api.salesforce.com + session token | `POST /einstein/ai-agent/v1.1/authoring/scripts` | Bearer (VF page session) | **503** — `Unable to tunnel through proxy` |
-| JWT bootstrap (GET) | `GET {orgUrl}/agentforce/bootstrap/nameduser` | Cookie: sid={session} | **200 but HTML** — Salesforce redirect page, not JWT |
-| JWT bootstrap (POST) | `POST {orgUrl}/agentforce/bootstrap/nameduser` | Bearer + Cookie | **200 but HTML** — same redirect page |
+| api.salesforce.com + session token | `POST /einstein/ai-agent/v1.1/authoring/scripts` | Bearer (VF page session) | **404**, endpoint not found |
+| test.api.salesforce.com + session token | `POST /einstein/ai-agent/v1.1/authoring/scripts` | Bearer (VF page session) | **503**, `Unable to tunnel through proxy` |
+| JWT bootstrap (GET) | `GET {orgUrl}/agentforce/bootstrap/nameduser` | Cookie: sid={session} | **200 but HTML**, Salesforce redirect page, not JWT |
+| JWT bootstrap (POST) | `POST {orgUrl}/agentforce/bootstrap/nameduser` | Bearer + Cookie | **200 but HTML**, same redirect page |
 
 ### Conclusion
 **Einstein AI Agent API is NOT callable from Apex.** The JWT bootstrap endpoint requires browser context. The API endpoints return 404 (production) or 503 (test) with session tokens. This approach is a dead end for Apex-based deployment.
@@ -285,7 +285,7 @@ force-app/main/default/bots/Healthcare_Agent/Healthcare_Agent.bot-meta.xml
 | Full Bot XML + inline `<botVersions>` | Full | Welcome | **Failed** | `Invalid entry dialog: Welcome.` |
 
 ### Root Cause
-Creating a new BotVersion via Metadata API requires the full dialog/planner structure, not just an `entryDialog` reference. The `Welcome` dialog is defined inside v5's scope — a new empty v6 cannot reference it. **Phase 1 (BotVersion creation via Metadata API) is fundamentally broken for Agentforce ExternalCopilot agents.**
+Creating a new BotVersion via Metadata API requires the full dialog/planner structure, not just an `entryDialog` reference. The `Welcome` dialog is defined inside v5's scope, a new empty v6 cannot reference it. **Phase 1 (BotVersion creation via Metadata API) is fundamentally broken for Agentforce ExternalCopilot agents.**
 
 ### Remaining Fix Options
 

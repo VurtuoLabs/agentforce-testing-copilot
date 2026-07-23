@@ -203,7 +203,7 @@
     function render() {
       document.getElementById('loading').style.display = 'none';
       document.getElementById('run-id').textContent = runId;
-      document.getElementById('test-run-id').textContent = data.testRunId || '—';
+      document.getElementById('test-run-id').textContent = data.testRunId || ', ';
 
       // Salesforce request section
       if (data.channelUrl || (data.testCases && data.testCases.length > 0) || data.callbackUrl || data.startedAt) {
@@ -312,7 +312,7 @@
               <span class="badge ${statusClass}">${r.passed ? 'Pass' : 'Fail'}</span>
               ${r.visualStatus ? `<span class="badge ${vsBadge}">${r.visualStatus}</span>` : ''}
               ${hasTurns ? `<span class="badge other">${r.turnResults.length} turns</span>` : ''}
-              <span class="latency">${r.latencyMs != null ? r.latencyMs + 'ms' : '—'}</span>
+              <span class="latency">${r.latencyMs != null ? r.latencyMs + 'ms' : ', '}</span>
             </div>
             <div class="card-body">
               ${utterance ? `<div class="row"><span class="label">Utterance:</span> <span class="value">${escapeHtml(utterance)}</span></div>` : ''}

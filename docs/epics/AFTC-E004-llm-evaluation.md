@@ -21,10 +21,10 @@ Evaluate test results using LLM-as-judge patterns across multiple providers (Ope
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E004-T001 | Build evaluation prompt with full test context | Task | — | `DONE` | `LLMTestEvaluationService.cls` |
-| AFTC-E004-T002 | Parse LLM response into pass/fail with reasoning | Task | — | `DONE` | `LLMTestEvaluationService.cls` |
-| AFTC-E004-T003 | Create async evaluation queueable | Task | — | `DONE` | `LLMEvalQueueable.cls` |
-| AFTC-E004-T004 | Store evaluations in AFTC_LLM_Evaluation__c | Task | — | `DONE` | `LLMTestEvaluationService.cls` |
+| AFTC-E004-T001 | Build evaluation prompt with full test context | Task |, | `DONE` | `LLMTestEvaluationService.cls` |
+| AFTC-E004-T002 | Parse LLM response into pass/fail with reasoning | Task |, | `DONE` | `LLMTestEvaluationService.cls` |
+| AFTC-E004-T003 | Create async evaluation queueable | Task |, | `DONE` | `LLMEvalQueueable.cls` |
+| AFTC-E004-T004 | Store evaluations in AFTC_LLM_Evaluation__c | Task |, | `DONE` | `LLMTestEvaluationService.cls` |
 
 ### AFTC-E004-F002: Multi-LLM Judge Pattern
 
@@ -32,12 +32,12 @@ Evaluate test results using LLM-as-judge patterns across multiple providers (Ope
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E004-T005 | Implement multi-analyzer LLM dispatch | Task | — | `DONE` | `LLMJudgeService.cls` |
-| AFTC-E004-T006 | Build judge LLM selection logic | Task | — | `DONE` | `LLMJudgeService.cls` |
-| AFTC-E004-T007 | Create async judge queueable | Task | — | `DONE` | `LLMJudgeQueueable.cls` |
-| AFTC-E004-T008 | Build test suite-level judge service | Task | — | `DONE` | `LLMJudgeTestSuiteService.cls` |
-| AFTC-E004-T009 | Create batch processor for suite-wide judging | Task | — | `DONE` | `LLMJudgeTestSuiteBatch.cls` |
-| AFTC-E004-T010 | Build LLM Judge LWC component | Task | — | `DONE` | `lwc/aftcLlmJudge` |
+| AFTC-E004-T005 | Implement multi-analyzer LLM dispatch | Task |, | `DONE` | `LLMJudgeService.cls` |
+| AFTC-E004-T006 | Build judge LLM selection logic | Task |, | `DONE` | `LLMJudgeService.cls` |
+| AFTC-E004-T007 | Create async judge queueable | Task |, | `DONE` | `LLMJudgeQueueable.cls` |
+| AFTC-E004-T008 | Build test suite-level judge service | Task |, | `DONE` | `LLMJudgeTestSuiteService.cls` |
+| AFTC-E004-T009 | Create batch processor for suite-wide judging | Task |, | `DONE` | `LLMJudgeTestSuiteBatch.cls` |
+| AFTC-E004-T010 | Build LLM Judge LWC component | Task |, | `DONE` | `lwc/aftcLlmJudge` |
 
 ### AFTC-E004-F003: Multi-Provider Consensus
 
@@ -45,9 +45,9 @@ Evaluate test results using LLM-as-judge patterns across multiple providers (Ope
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E004-T011 | Implement multi-provider evaluation dispatch | Task | — | `DONE` | `MultiLLMEvalService.cls` |
-| AFTC-E004-T012 | Build consensus scoring algorithm | Task | — | `DONE` | `MultiLLMEvalService.cls` |
-| AFTC-E004-T013 | Build Multi-LLM Review LWC component | Task | — | `DONE` | `lwc/aftcMultiLlmReview` |
+| AFTC-E004-T011 | Implement multi-provider evaluation dispatch | Task |, | `DONE` | `MultiLLMEvalService.cls` |
+| AFTC-E004-T012 | Build consensus scoring algorithm | Task |, | `DONE` | `MultiLLMEvalService.cls` |
+| AFTC-E004-T013 | Build Multi-LLM Review LWC component | Task |, | `DONE` | `lwc/aftcMultiLlmReview` |
 
 ### AFTC-E004-F004: LLM Model Configuration
 
@@ -55,9 +55,9 @@ Evaluate test results using LLM-as-judge patterns across multiple providers (Ope
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E004-T014 | Create AFTC_LLM_Model__c object and fields | Task | — | `DONE` | `objects/AFTC_LLM_Model__c` |
-| AFTC-E004-T015 | Create AFTC_LLM_Provider__mdt custom metadata type | Task | — | `DONE` | `objects/AFTC_LLM_Provider__mdt` |
-| AFTC-E004-T016 | Build model options LWC utility module | Task | — | `DONE` | `lwc/modelOptions` |
+| AFTC-E004-T014 | Create AFTC_LLM_Model__c object and fields | Task |, | `DONE` | `objects/AFTC_LLM_Model__c` |
+| AFTC-E004-T015 | Create AFTC_LLM_Provider__mdt custom metadata type | Task |, | `DONE` | `objects/AFTC_LLM_Provider__mdt` |
+| AFTC-E004-T016 | Build model options LWC utility module | Task |, | `DONE` | `lwc/modelOptions` |
 
 ---
 

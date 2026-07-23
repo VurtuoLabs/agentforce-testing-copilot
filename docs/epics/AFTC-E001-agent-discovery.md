@@ -21,21 +21,21 @@ Enable the platform to discover, sync, and parse Agentforce agents from the conn
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E001-T001 | Implement Tooling API query for BotDefinition records | Task | — | `DONE` | `AgentParserService.cls` |
-| AFTC-E001-T002 | Parse BotVersion metadata (active/draft versions) | Task | — | `DONE` | `AgentParserService.cls` |
-| AFTC-E001-T003 | Extract GenAiPlugins (topics) and GenAiFunctions (actions) | Task | — | `DONE` | `AgentParserService.cls` |
-| AFTC-E001-T004 | Parse guardrail instructions from agent metadata | Task | — | `DONE` | `AgentParserService.cls` |
-| AFTC-E001-T005 | Create AFTC_Agent__c records from parsed metadata | Task | — | `DONE` | `AftcController.cls` |
-| AFTC-E001-T006 | Build Agent Explorer LWC component | Task | — | `DONE` | `lwc/aftcAgentExplorer` |
+| AFTC-E001-T001 | Implement Tooling API query for BotDefinition records | Task |, | `DONE` | `AgentParserService.cls` |
+| AFTC-E001-T002 | Parse BotVersion metadata (active/draft versions) | Task |, | `DONE` | `AgentParserService.cls` |
+| AFTC-E001-T003 | Extract GenAiPlugins (topics) and GenAiFunctions (actions) | Task |, | `DONE` | `AgentParserService.cls` |
+| AFTC-E001-T004 | Parse guardrail instructions from agent metadata | Task |, | `DONE` | `AgentParserService.cls` |
+| AFTC-E001-T005 | Create AFTC_Agent__c records from parsed metadata | Task |, | `DONE` | `AftcController.cls` |
+| AFTC-E001-T006 | Build Agent Explorer LWC component | Task |, | `DONE` | `lwc/aftcAgentExplorer` |
 
 #### AFTC-E001-S002: As a tester, I want to retrieve Agent Script content so the system can analyze the agent's logic
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E001-T007 | Implement Metadata API retrieve for AiAuthoringBundle | Task | — | `DONE` | `MetadataScriptRetrieverService.cls` |
-| AFTC-E001-T008 | Create async retrieve queueable for large payloads | Task | — | `DONE` | `MetadataScriptRetrieveQueueable.cls` |
-| AFTC-E001-T009 | Build retrieve status polling queueable | Task | — | `DONE` | `MetadataScriptRetrievePollQueueable.cls` |
-| AFTC-E001-T010 | Build scheduled polling fallback for long retrieves | Task | — | `DONE` | `MetadataScriptRetrievePollScheduled.cls` |
+| AFTC-E001-T007 | Implement Metadata API retrieve for AiAuthoringBundle | Task |, | `DONE` | `MetadataScriptRetrieverService.cls` |
+| AFTC-E001-T008 | Create async retrieve queueable for large payloads | Task |, | `DONE` | `MetadataScriptRetrieveQueueable.cls` |
+| AFTC-E001-T009 | Build retrieve status polling queueable | Task |, | `DONE` | `MetadataScriptRetrievePollQueueable.cls` |
+| AFTC-E001-T010 | Build scheduled polling fallback for long retrieves | Task |, | `DONE` | `MetadataScriptRetrievePollScheduled.cls` |
 
 ### AFTC-E001-F002: Metadata API Foundation
 
@@ -43,8 +43,8 @@ Enable the platform to discover, sync, and parse Agentforce agents from the conn
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E001-T011 | Integrate apex-mdapi wrapper (MetadataService) | Task | — | `DONE` | `MetadataService.cls` |
-| AFTC-E001-T012 | Create session ID page for API authentication | Task | — | `DONE` | `AftcSessionId.page` |
+| AFTC-E001-T011 | Integrate apex-mdapi wrapper (MetadataService) | Task |, | `DONE` | `MetadataService.cls` |
+| AFTC-E001-T012 | Create session ID page for API authentication | Task |, | `DONE` | `AftcSessionId.page` |
 
 ---
 

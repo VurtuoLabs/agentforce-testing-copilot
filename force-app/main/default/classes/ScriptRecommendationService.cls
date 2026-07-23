@@ -162,7 +162,7 @@ public with sharing class ScriptRecommendationService {
                 SELECT Id FROM AFTC_Finding__c WHERE Id IN :findingIds AND IsDeleted = true ALL ROWS
             ];
             if (deletedFindings.isEmpty()) {
-                System.debug(LoggingLevel.WARN, 'ScriptRecommendationService: ENTITY_IS_DELETED but no soft-deleted findings found — referenced test run or agent may be deleted');
+                System.debug(LoggingLevel.WARN, 'ScriptRecommendationService: ENTITY_IS_DELETED but no soft-deleted findings found, referenced test run or agent may be deleted');
                 return new List<AFTC_Recommendation__c>();
             }
             Database.undelete(deletedFindings, AccessLevel.SYSTEM_MODE);

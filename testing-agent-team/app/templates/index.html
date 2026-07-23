@@ -187,7 +187,7 @@
                 <label>Execution</label>
                 <select id="execMode" style="width:100%; padding:0.5rem 0.7rem; background:var(--bg); border:1px solid var(--border); border-radius:4px; color:var(--text); font-family:inherit; font-size:0.85rem;">
                     <option value="agent_api">Agent API (Salesforce session)</option>
-                    <option value="visual">Visual — Playwright (public channel URL)</option>
+                    <option value="visual">Visual, Playwright (public channel URL)</option>
                 </select>
             </div>
             <div class="field" id="visualFields">
@@ -197,7 +197,7 @@
                     {% if visual_runner_ready %}
                     Playwright runner detected (playwright_runner + Node).
                     {% else %}
-                    Playwright not installed — run <code style="color:var(--text);">cd playwright_runner && npm ci</code> on the server.
+                    Playwright not installed, run <code style="color:var(--text);">cd playwright_runner && npm ci</code> on the server.
                     {% endif %}
                 </p>
             </div>

@@ -364,7 +364,7 @@ public with sharing class LLMJudgeTestSuiteService {
         prompt += '## Summary\n';
         prompt += 'Confidence average across all evaluators: ' + (avgConfidence != null ? avgConfidence.setScale(1) : 0) + '\n\n';
         prompt += '## Your task\n';
-        prompt += 'Consider ALL evaluations above—including your own—along with the confidence average and reasoning by others. Decide the FINAL verdict (Pass or Fail) and explain why.\n\n';
+        prompt += 'Consider ALL evaluations above, including your own, along with the confidence average and reasoning by others. Decide the FINAL verdict (Pass or Fail) and explain why.\n\n';
         prompt += 'Return ONLY valid JSON:\n';
         prompt += '{"finalJudgment":"Pass","reason":"your synthesis of why this is the final verdict given all evaluations","confidence":85,"comment":"brief summary"}';
         return prompt;

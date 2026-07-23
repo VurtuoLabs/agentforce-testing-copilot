@@ -1,6 +1,6 @@
 {
   "name": "Testing Agent Team",
-  "description": "Agentforce testing autopilot — FastAPI + RQ worker",
+  "description": "Agentforce testing autopilot, FastAPI + RQ worker",
   "stack": "heroku-24",
   "buildpacks": [
     { "url": "heroku/nodejs" },

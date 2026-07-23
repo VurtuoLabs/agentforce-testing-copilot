@@ -21,19 +21,19 @@ Generate Agent Script improvement recommendations from analysis findings using L
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E006-T001 | Build recommendation prompt with finding context | Task | — | `DONE` | `ScriptRecommendationService.cls` |
-| AFTC-E006-T002 | Parse recommendations with before/after diffs | Task | — | `DONE` | `ScriptRecommendationService.cls` |
-| AFTC-E006-T003 | Create AFTC_Recommendation__c records | Task | — | `DONE` | `ScriptRecommendationService.cls` |
-| AFTC-E006-T004 | Create async recommendation queueable | Task | — | `DONE` | `RecommendQueueable.cls` |
-| AFTC-E006-T005 | Build step logging for recommendation progress | Task | — | `DONE` | `RecommendationStepLogger.cls` |
+| AFTC-E006-T001 | Build recommendation prompt with finding context | Task |, | `DONE` | `ScriptRecommendationService.cls` |
+| AFTC-E006-T002 | Parse recommendations with before/after diffs | Task |, | `DONE` | `ScriptRecommendationService.cls` |
+| AFTC-E006-T003 | Create AFTC_Recommendation__c records | Task |, | `DONE` | `ScriptRecommendationService.cls` |
+| AFTC-E006-T004 | Create async recommendation queueable | Task |, | `DONE` | `RecommendQueueable.cls` |
+| AFTC-E006-T005 | Build step logging for recommendation progress | Task |, | `DONE` | `RecommendationStepLogger.cls` |
 
 #### AFTC-E006-S002: As a tester, I want a UI to review recommendations and approve them before deployment
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E006-T006 | Build Script Recommender LWC component | Task | — | `DONE` | `lwc/aftcScriptRecommender` |
-| AFTC-E006-T007 | Build Script Viewer LWC for current script display | Task | — | `DONE` | `lwc/aftcScriptViewer` |
-| AFTC-E006-T008 | Build Diff Viewer LWC for before/after comparison | Task | — | `DONE` | `lwc/aftcDiffViewer` |
+| AFTC-E006-T006 | Build Script Recommender LWC component | Task |, | `DONE` | `lwc/aftcScriptRecommender` |
+| AFTC-E006-T007 | Build Script Viewer LWC for current script display | Task |, | `DONE` | `lwc/aftcScriptViewer` |
+| AFTC-E006-T008 | Build Diff Viewer LWC for before/after comparison | Task |, | `DONE` | `lwc/aftcDiffViewer` |
 
 ### AFTC-E006-F002: Metadata API Deployment
 
@@ -41,19 +41,19 @@ Generate Agent Script improvement recommendations from analysis findings using L
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E006-T009 | Implement AiAuthoringBundle deploy via Metadata API | Task | — | `DONE` | `AgentScriptDeployService.cls` |
-| AFTC-E006-T010 | Build deploy package constructor (zip, package.xml) | Task | — | `DONE` | `AgentScriptMetadataDeployer.cls` |
-| AFTC-E006-T011 | Support ReplaceSection and DeployFullScript modes | Task | — | `DONE` | `AgentScriptDeployService.cls` |
-| AFTC-E006-T012 | Create deploy status polling queueable | Task | — | `DONE` | `AgentScriptDeployPollQueueable.cls` |
-| AFTC-E006-T013 | Create deploy status polling scheduled job | Task | — | `DONE` | `AgentScriptDeployPollScheduled.cls` |
-| AFTC-E006-T014 | Take script snapshot before deploy | Task | — | `DONE` | `DeploySnapshotQueueable.cls` |
-| AFTC-E006-T015 | Create AFTC_Script_Change__c records | Task | — | `DONE` | `AgentScriptDeployService.cls` |
+| AFTC-E006-T009 | Implement AiAuthoringBundle deploy via Metadata API | Task |, | `DONE` | `AgentScriptDeployService.cls` |
+| AFTC-E006-T010 | Build deploy package constructor (zip, package.xml) | Task |, | `DONE` | `AgentScriptMetadataDeployer.cls` |
+| AFTC-E006-T011 | Support ReplaceSection and DeployFullScript modes | Task |, | `DONE` | `AgentScriptDeployService.cls` |
+| AFTC-E006-T012 | Create deploy status polling queueable | Task |, | `DONE` | `AgentScriptDeployPollQueueable.cls` |
+| AFTC-E006-T013 | Create deploy status polling scheduled job | Task |, | `DONE` | `AgentScriptDeployPollScheduled.cls` |
+| AFTC-E006-T014 | Take script snapshot before deploy | Task |, | `DONE` | `DeploySnapshotQueueable.cls` |
+| AFTC-E006-T015 | Create AFTC_Script_Change__c records | Task |, | `DONE` | `AgentScriptDeployService.cls` |
 
 #### AFTC-E006-S004: As a tester, I want draft agent versions activated after deployment
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E006-T016 | Implement BotVersion activation via Tooling API | Task | — | `DONE` | `AgentVersionActivationService.cls` |
+| AFTC-E006-T016 | Implement BotVersion activation via Tooling API | Task |, | `DONE` | `AgentVersionActivationService.cls` |
 
 ### AFTC-E006-F003: Script Formatting & Validation
 
@@ -61,9 +61,9 @@ Generate Agent Script improvement recommendations from analysis findings using L
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E006-T017 | Build Agent Script formatter (2-space indent) | Task | — | `DONE` | `AgentScriptFormatter.cls` |
-| AFTC-E006-T018 | Load formatting rules from static resource | Task | — | `DONE` | `AgentScriptRulesProvider.cls` |
-| AFTC-E006-T019 | Create AgentScriptRules.txt static resource | Task | — | `DONE` | `staticresources/AgentScriptRules.resource` |
+| AFTC-E006-T017 | Build Agent Script formatter (2-space indent) | Task |, | `DONE` | `AgentScriptFormatter.cls` |
+| AFTC-E006-T018 | Load formatting rules from static resource | Task |, | `DONE` | `AgentScriptRulesProvider.cls` |
+| AFTC-E006-T019 | Create AgentScriptRules.txt static resource | Task |, | `DONE` | `staticresources/AgentScriptRules.resource` |
 
 ### AFTC-E006-F004: Revalidation
 
@@ -71,9 +71,9 @@ Generate Agent Script improvement recommendations from analysis findings using L
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E006-T020 | Build revalidation service for post-deploy retesting | Task | — | `DONE` | `RevalidationService.cls` |
-| AFTC-E006-T021 | Filter to only previously-failed test cases | Task | — | `DONE` | `RevalidationService.cls` |
-| AFTC-E006-T022 | Compare pre/post results for regression detection | Task | — | `DONE` | `RevalidationService.cls` |
+| AFTC-E006-T020 | Build revalidation service for post-deploy retesting | Task |, | `DONE` | `RevalidationService.cls` |
+| AFTC-E006-T021 | Filter to only previously-failed test cases | Task |, | `DONE` | `RevalidationService.cls` |
+| AFTC-E006-T022 | Compare pre/post results for regression detection | Task |, | `DONE` | `RevalidationService.cls` |
 
 ---
 

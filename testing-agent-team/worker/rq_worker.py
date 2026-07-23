@@ -1,4 +1,4 @@
-"""RQ worker entrypoint — uses same Redis TLS settings as the web app (Heroku ``rediss://``)."""
+"""RQ worker entrypoint, uses same Redis TLS settings as the web app (Heroku ``rediss://``)."""
 
 import logging
 import os

@@ -53,7 +53,7 @@ export default class AftcVisualTestResults extends LightningElement {
                     : '',
                 visualStatusClass: this._visualStatusClass(r.VisualStatus__c),
                 visualStatusIcon: this._visualStatusIcon(r.VisualStatus__c),
-                visualStatusDisplay: r.VisualStatus__c || '—',
+                visualStatusDisplay: r.VisualStatus__c || ', ',
                 modalTitle: r.TestCase__r?.Name || r.TestCase__r?.InputUtterance__c || r.Name || 'Screenshot'
             }));
         } catch (err) {

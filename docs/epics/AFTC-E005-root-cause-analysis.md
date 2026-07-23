@@ -21,10 +21,10 @@ Cluster test failures, perform LLM-powered root cause analysis, and generate str
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E005-T001 | Implement failure clustering algorithm | Task | — | `DONE` | `FailureAnalysisService.cls` |
-| AFTC-E005-T002 | Build LLM prompt for root cause identification | Task | — | `DONE` | `FailureAnalysisService.cls` |
-| AFTC-E005-T003 | Parse findings into AFTC_Finding__c records | Task | — | `DONE` | `FailureAnalysisService.cls` |
-| AFTC-E005-T004 | Create async analysis queueable | Task | — | `DONE` | `AnalysisQueueable.cls` |
+| AFTC-E005-T001 | Implement failure clustering algorithm | Task |, | `DONE` | `FailureAnalysisService.cls` |
+| AFTC-E005-T002 | Build LLM prompt for root cause identification | Task |, | `DONE` | `FailureAnalysisService.cls` |
+| AFTC-E005-T003 | Parse findings into AFTC_Finding__c records | Task |, | `DONE` | `FailureAnalysisService.cls` |
+| AFTC-E005-T004 | Create async analysis queueable | Task |, | `DONE` | `AnalysisQueueable.cls` |
 
 ### AFTC-E005-F002: Summarization Services
 
@@ -32,8 +32,8 @@ Cluster test failures, perform LLM-powered root cause analysis, and generate str
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E005-T005 | Build chunked root cause summarization | Task | — | `DONE` | `RootCauseSummarizationService.cls` |
-| AFTC-E005-T006 | Build chunked test result summarization | Task | — | `DONE` | `TestResultSummarizationService.cls` |
+| AFTC-E005-T005 | Build chunked root cause summarization | Task |, | `DONE` | `RootCauseSummarizationService.cls` |
+| AFTC-E005-T006 | Build chunked test result summarization | Task |, | `DONE` | `TestResultSummarizationService.cls` |
 
 ### AFTC-E005-F003: Results Analysis UI
 
@@ -41,9 +41,9 @@ Cluster test failures, perform LLM-powered root cause analysis, and generate str
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E005-T007 | Build Result Analyzer LWC component | Task | — | `DONE` | `lwc/aftcResultAnalyzer` |
-| AFTC-E005-T008 | Build markdown display component for findings | Task | — | `DONE` | `lwc/aftcMarkdownDisplay` |
-| AFTC-E005-T009 | Build call tree node component for hierarchy | Task | — | `DONE` | `lwc/aftcCallTreeNode` |
+| AFTC-E005-T007 | Build Result Analyzer LWC component | Task |, | `DONE` | `lwc/aftcResultAnalyzer` |
+| AFTC-E005-T008 | Build markdown display component for findings | Task |, | `DONE` | `lwc/aftcMarkdownDisplay` |
+| AFTC-E005-T009 | Build call tree node component for hierarchy | Task |, | `DONE` | `lwc/aftcCallTreeNode` |
 
 ### AFTC-E005-F004: Debug Log Integration
 
@@ -51,9 +51,9 @@ Cluster test failures, perform LLM-powered root cause analysis, and generate str
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E005-T010 | Implement debug log capture via Tooling API | Task | — | `DONE` | `DebugLogService.cls` |
-| AFTC-E005-T011 | Build Debug Analyzer LWC component | Task | — | `DONE` | `lwc/aftcDebugAnalyzer` |
-| AFTC-E005-T012 | Wire to AftcController debug log methods | Task | — | `DONE` | `AftcController.cls` |
+| AFTC-E005-T010 | Implement debug log capture via Tooling API | Task |, | `DONE` | `DebugLogService.cls` |
+| AFTC-E005-T011 | Build Debug Analyzer LWC component | Task |, | `DONE` | `lwc/aftcDebugAnalyzer` |
+| AFTC-E005-T012 | Wire to AftcController debug log methods | Task |, | `DONE` | `AftcController.cls` |
 
 ---
 

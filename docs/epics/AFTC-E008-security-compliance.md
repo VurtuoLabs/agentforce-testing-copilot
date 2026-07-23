@@ -21,10 +21,10 @@ Provide security and compliance analysis capabilities: PII detection and masking
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E008-T001 | Build regex-based PII detector (SSN, CC, email, phone, IP) | Task | — | `DONE` | `PIIDetectionService.cls` |
-| AFTC-E008-T002 | Implement PII masking with configurable patterns | Task | — | `DONE` | `PIIDetectionService.cls` |
-| AFTC-E008-T003 | Flag test results containing PII in agent responses | Task | — | `DONE` | `PIIDetectionService.cls` |
-| AFTC-E008-T004 | Build PII Shield LWC component | Task | — | `DONE` | `lwc/aftcPiiShield` |
+| AFTC-E008-T001 | Build regex-based PII detector (SSN, CC, email, phone, IP) | Task |, | `DONE` | `PIIDetectionService.cls` |
+| AFTC-E008-T002 | Implement PII masking with configurable patterns | Task |, | `DONE` | `PIIDetectionService.cls` |
+| AFTC-E008-T003 | Flag test results containing PII in agent responses | Task |, | `DONE` | `PIIDetectionService.cls` |
+| AFTC-E008-T004 | Build PII Shield LWC component | Task |, | `DONE` | `lwc/aftcPiiShield` |
 
 ### AFTC-E008-F002: Field-Level Data Sensitivity
 
@@ -32,10 +32,10 @@ Provide security and compliance analysis capabilities: PII detection and masking
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E008-T005 | Query agent action field references via Tooling API | Task | — | `DONE` | `FieldCategorizationService.cls` |
-| AFTC-E008-T006 | Categorize fields by regulation (HIPAA, GDPR, PCI, COPPA, CCPA) | Task | — | `DONE` | `FieldCategorizationService.cls` |
-| AFTC-E008-T007 | Store categorizations in AFTC_Field_Categorization__c | Task | — | `DONE` | `FieldCategorizationService.cls` |
-| AFTC-E008-T008 | Build Field Categorization LWC component | Task | — | `DONE` | `lwc/aftcFieldCategorization` |
+| AFTC-E008-T005 | Query agent action field references via Tooling API | Task |, | `DONE` | `FieldCategorizationService.cls` |
+| AFTC-E008-T006 | Categorize fields by regulation (HIPAA, GDPR, PCI, COPPA, CCPA) | Task |, | `DONE` | `FieldCategorizationService.cls` |
+| AFTC-E008-T007 | Store categorizations in AFTC_Field_Categorization__c | Task |, | `DONE` | `FieldCategorizationService.cls` |
+| AFTC-E008-T008 | Build Field Categorization LWC component | Task |, | `DONE` | `lwc/aftcFieldCategorization` |
 
 ### AFTC-E008-F003: Permission Analysis
 
@@ -43,10 +43,10 @@ Provide security and compliance analysis capabilities: PII detection and masking
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E008-T009 | Query agent user profile and permission sets | Task | — | `DONE` | `PermissionAnalysisService.cls` |
-| AFTC-E008-T010 | Compare required vs actual object/field permissions | Task | — | `DONE` | `PermissionAnalysisService.cls` |
-| AFTC-E008-T011 | Identify over-provisioned and missing permissions | Task | — | `DONE` | `PermissionAnalysisService.cls` |
-| AFTC-E008-T012 | Build Permission Analyzer LWC component | Task | — | `DONE` | `lwc/aftcPermissionAnalyzer` |
+| AFTC-E008-T009 | Query agent user profile and permission sets | Task |, | `DONE` | `PermissionAnalysisService.cls` |
+| AFTC-E008-T010 | Compare required vs actual object/field permissions | Task |, | `DONE` | `PermissionAnalysisService.cls` |
+| AFTC-E008-T011 | Identify over-provisioned and missing permissions | Task |, | `DONE` | `PermissionAnalysisService.cls` |
+| AFTC-E008-T012 | Build Permission Analyzer LWC component | Task |, | `DONE` | `lwc/aftcPermissionAnalyzer` |
 
 ### AFTC-E008-F004: Controller Integration
 
@@ -54,8 +54,8 @@ Provide security and compliance analysis capabilities: PII detection and masking
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E008-T013 | Wire PII detection methods to controller | Task | — | `DONE` | `AftcController.cls` |
-| AFTC-E008-T014 | Wire field categorization and permission methods | Task | — | `DONE` | `AftcController.cls` |
+| AFTC-E008-T013 | Wire PII detection methods to controller | Task |, | `DONE` | `AftcController.cls` |
+| AFTC-E008-T014 | Wire field categorization and permission methods | Task |, | `DONE` | `AftcController.cls` |
 
 ---
 

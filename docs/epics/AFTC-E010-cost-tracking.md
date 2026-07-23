@@ -21,10 +21,10 @@ Track token usage and estimated costs across test runs, LLM evaluations, and rec
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E010-T001 | Track input/output token counts per operation | Task | — | `DONE` | `CostTrackingService.cls` |
-| AFTC-E010-T002 | Calculate estimated cost from token counts and rates | Task | — | `DONE` | `CostTrackingService.cls` |
-| AFTC-E010-T003 | Store cost records in AFTC_Cost_Record__c | Task | — | `DONE` | `CostTrackingService.cls` |
-| AFTC-E010-T004 | Support Smart vs Full run cost comparison | Task | — | `DONE` | `CostTrackingService.cls` |
+| AFTC-E010-T001 | Track input/output token counts per operation | Task |, | `DONE` | `CostTrackingService.cls` |
+| AFTC-E010-T002 | Calculate estimated cost from token counts and rates | Task |, | `DONE` | `CostTrackingService.cls` |
+| AFTC-E010-T003 | Store cost records in AFTC_Cost_Record__c | Task |, | `DONE` | `CostTrackingService.cls` |
+| AFTC-E010-T004 | Support Smart vs Full run cost comparison | Task |, | `DONE` | `CostTrackingService.cls` |
 
 ### AFTC-E010-F002: Cost Optimization UI
 
@@ -32,8 +32,8 @@ Track token usage and estimated costs across test runs, LLM evaluations, and rec
 
 | ID | Task | Type | Assignee | Status | Artifact |
 |----|------|------|----------|--------|----------|
-| AFTC-E010-T005 | Build Cost Optimizer LWC component | Task | — | `DONE` | `lwc/aftcCostOptimizer` |
-| AFTC-E010-T006 | Wire cost data to AftcController methods | Task | — | `DONE` | `AftcController.cls` |
+| AFTC-E010-T005 | Build Cost Optimizer LWC component | Task |, | `DONE` | `lwc/aftcCostOptimizer` |
+| AFTC-E010-T006 | Wire cost data to AftcController methods | Task |, | `DONE` | `AftcController.cls` |
 
 ---
 

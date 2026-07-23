@@ -1,4 +1,4 @@
-# Agent Script Examples — Advanced
+# Agent Script Examples, Advanced
 
 Advanced patterns, production examples, and community contributions.
 

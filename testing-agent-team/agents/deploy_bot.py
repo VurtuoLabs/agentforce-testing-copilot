@@ -39,7 +39,7 @@ def run(mission: Mission, iteration: Iteration, proposed_script: str, db: Sessio
         deploy_job.status = "skipped_dry_run"
         deploy_job.completed_at = datetime.now(timezone.utc)
         db.commit()
-        logger.info("[DeployBot] Dry-run mode — skipping deploy for %s", agent_name)
+        logger.info("[DeployBot] Dry-run mode, skipping deploy for %s", agent_name)
         return deploy_job
 
     try:

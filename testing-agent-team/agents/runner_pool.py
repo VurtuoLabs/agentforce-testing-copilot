@@ -142,7 +142,7 @@ def run_case_visual(mission: Mission, case: GeneratedCase, iteration: Iteration,
     if not visual_runner.is_enabled():
         result.status = "error"
         result.failure_reason = (
-            "Playwright runner not available — run `npm ci` in playwright_runner/ and ensure Node is on PATH"
+            "Playwright runner not available, run `npm ci` in playwright_runner/ and ensure Node is on PATH"
         )
         result.latency_ms = 0
         db.add(result)
@@ -247,7 +247,7 @@ def run_all_cases_visual(mission: Mission, iteration: Iteration, db: Session) ->
         return results
 
     if not visual_runner.is_enabled():
-        msg = "Playwright runner not available — run `npm ci` in playwright_runner/ and ensure Node is on PATH"
+        msg = "Playwright runner not available, run `npm ci` in playwright_runner/ and ensure Node is on PATH"
         for case in cases:
             r = TestResult(
                 iteration_id=iteration.id,

@@ -166,7 +166,7 @@ def stop_mission(mission_id: str, db: Session = Depends(get_db)):
         return {"status": mission.status, "message": "Mission already finished"}
     mission.status = "stopped"
     db.commit()
-    return {"status": "stopped", "message": "Stop signal sent — mission will halt after current step"}
+    return {"status": "stopped", "message": "Stop signal sent, mission will halt after current step"}
 
 
 @app.get("/api/missions/{mission_id}/logs")
